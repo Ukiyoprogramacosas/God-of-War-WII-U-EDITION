@@ -1,0 +1,131 @@
+# Registro de desarrollo — God of War: WII U EDITION
+
+Formato: fecha, paso, comando ejecutado, salida real, decisión y siguiente acción. No se reescribe el pasado; si un paso falló, queda escrito como falló. Los comandos se reproducen tal cual se lanzaron.
+
+## 2026-12-18 09:50 — Preflight de cuenta y entorno
+
+Comando: `gh auth status`
+Salida: `gh: command not found`.
+
+Comando: `uname -a`
+Salida: host Ubuntu 26.04.1 LTS, x86_64.
+
+Comando: `sudo -n true`
+Salida: `sudo: interactive authentication is required`, marca `SUDO_NO`. Sin instalación de paquetes por apt con privilege escalado.
+
+Comando: `python3 --version`; `cmake --version`; `git --version`
+Salida: Python 3.14.4, CMake y Git presentes. Sin `python3.11`.
+
+Decisión: instalar GitHub CLI sin sudo desde la release pública oficial, en `$HOME/.local/bin/gh`.
+
+## 2026-12-18 10:00 — GitHub CLI y login
+
+Comando: descarga de `gh` 2.108.0 desde la API de releases de `cli/cli`, copia a `$HOME/.local/bin/gh`.
+
+Comando: `gh --version`
+Salida: `gh version 2.108.0 (2026-12-16)`.
+
+Comando: `gh auth login --hostname github.com --git-protocol https --web`
+Salida: código de dispositivo mostrado en tres intentos; el usuario confirmó el último (`B91D-4421`). Los códigos anteriores expiraron y un `pkill -f 'gh auth login'` self-match causó un timeout de 120 s. No repetir ese patrón.
+
+Comando: `gh auth status`
+Salida: `Logged in to github.com account Ukiyoprogramacosas`, protocolo HTTPS, token vigente.
+
+Comando: `gh api user --jq .login`
+Salida: `Ukiyoprogramacosas`, id `177666301`.
+
+Comando: `git config --global user.name "Ukiyoprogramacosas"`
+Comando: `git config --global user.email "177666301+Ukiyoprogramacosas@users.noreply.github.com"`
+
+Decisión: cerrar la fase 2 antes de seguir con la fase 1, por petición explícita del usuario.
+
+## 2026-12-18 10:19 — Cafe Debug y skill de portación
+
+Hallazgo: `cafe-debug` 0.4.1 está en `/home/kat/Downloads/Archives/cafe-debug-0.4.1-linux-x86_64/`, con `cafe-debug-mcp`, `cafe-debug-toolkit` y el instalador Aroma `cafe-debug-agent-installer.wuhb` en la carpeta SD.
+
+Comando: `cafe-debug --help`
+Salida: `info`, `regions`, `led`, `cpu`, `read`, `write`, `threads`, `crash`, `archive`, `sd`, entre otros. Es agente dentro de IOSU en Wii U, no emulador. Válido como evidencia.
+
+Skill cargada: `wiiu-recomp`. Preflight obligatorio: `DEVKITPRO`, `WUT_ROOT`, `powerpc-eabi-gcc`, `wuhbtool`, `elf2rpl`, Python y CafeGLSL. Puerta 0: 1 GiB de memoria, CPU PowerPC 750 big-endian, GX2 sin Vulkan/SPIR-V, ruta Aroma/SD. La skill menciona Cemu como prefiltrado; queda prohibido por el usuario.
+
+Comando: `python3 /home/kat/.config/opencode/skills/wiiu-recomp/scripts/pick-skills.py S0`
+Salida: `guard,tool-setup,cso`. Máximo tres skills por fase.
+
+Guard activado con `FREEZE_OWNER=6c9c1fada1a16d771757ce84367aad86` y boundary igual al directorio del proyecto.
+
+## 2026-12-18 10:24 — Fase 0: plan
+
+Se escribió `wiiu-port-plan.md` con 8 secciones: alcance, matriz de herramientas, hallazgos, análisis x86→PowerPC, decisiones de arquitectura, spikes, fases y riesgos. Comando de verificación: `grep -c '^## ' wiiu-port-plan.md` → `8`.
+
+Decisión original: objetivo USA `SCUS-97399`, siguiendo `docs/status.md` de la referencia. Esta decisión quedó sustituida más tarde por PAL.
+
+Sin commit: la fase 0 no produce commits según el plan; el primero se hace al crear el repo.
+
+## 2026-12-18 10:30 — Fase 1: entorno
+
+Comando: `bash /home/kat/.config/opencode/skills/wiiu-recomp/scripts/verify-env.sh`
+Salida:
+
+```
+DEVKITPRO: OK (/opt/devkitpro)
+WUT_ROOT: OK (/opt/devkitpro/wut)
+powerpc-eabi-gcc: OK
+wuhbtool: OK
+elf2rpl: OK
+python3: OK
+CafeGLSL: AVISO (opcional; obligatorio solo con fuente 3DS con shaders PICA200)
+  pyctr: OK
+  pycryptodome: AVISO (opcional; solo si hay que descifrar un dump)
+  cryptography: OK
+  firecrawl: AVISO (opcional para búsqueda de arte)
+Entorno verificado: dependencias obligatorias presentes (3 aviso(s) opcionales).
+```
+
+`RC=0`. El script no comprueba `makerom`, MSVC ni Python 3.11, que sí exige el plan del usuario. Inventario aparte: `makerom` ausente, `cafe-glsl` ausente, MSVC x64 ausente (host Linux), `python3.11` ausente, `capstone` ausente. `powerpc-eabi-gcc` es 16.2.0 y no está en `PATH`.
+
+Decisión: registrar la fase 1 como bloqueada para el pipeline Windows, con plan B de GCC documentado; no instalar nada más todavía.
+
+## 2026-12-18 10:34 — Fork y nombre del proyecto
+
+Comando: `gh repo view Ukiyoprogramacosas/God-Of-War-Native-Port --json nameWithOwner,url`
+Salida: `GraphQL: Could not resolve to a Repository with the name 'Ukiyoprogramacosas/God-Of-War-Native-Port'.`
+
+Comando: `gh repo fork Waffle565/God-Of-War-Native-Port --clone --remote`
+Salida: `the --remote flag is unsupported when a repository argument is provided`. Corrección: usar solo `--clone`.
+
+Comando: `gh repo fork Waffle565/God-Of-War-Native-Port --clone`
+Salida: `https://github.com/Ukiyoprogramacosas/God-Of-War-Native-Port`, luego `fetch-pack: unexpected disconnect while reading sideband packet`. El usuario abortó la ejecución.
+
+Comando: `gh repo rename God-of-War-WII-U-EDITION -R Ukiyoprogramacosas/God-Of-War-Native-Port -y`
+Salida: sin error. GitHub no admite espacios ni `:` en el nombre, así que el slug elegido es `God-of-War-WII-U-EDITION`; el nombre legible del proyecto es `God of War: WII U EDITION`.
+
+Comandos de clon posteriores:
+
+```
+git -c http.postBuffer=524288000 -c http.lowSpeedLimit=0 -c http.lowSpeedTime=600 clone https://github.com/Ukiyoprogramacosas/God-of-War-WII-U-EDITION.git "God-of-War-WII-U-EDITION"
+git -c http.postBuffer=104857600 -c http.lowSpeedLimit=0 -c http.lowSpeedTime=600 clone --depth 1 --filter=blob:none https://github.com/Ukiyoprogramacosas/God-of-War-WII-U-EDITION.git "God-of-War-WII-U-EDITION"
+```
+
+Salidas: `RPC failed; curl 56 Recv failure: Connection reset by peer`, `fatal: early EOF`, y la segunda abortada por el usuario. No quedó directorio clonado.
+
+Decisión: inicializar git directamente en el directorio de trabajo del proyecto, con `origin` apuntando al fork y `upstream` al repo original. Así se puede commitear cada paso sin depender de la transferencia.
+
+## 2026-12-18 10:47 — Cambio a PAL y consola disponible
+
+El usuario confirmó: Wii U original con homebrew, app de `cafe-debug` instalada, y objetivo PAL en Descargas.
+
+Comando: `find /home/kat/Downloads ...`; hallazgo `N-asGdiPCFao.IE4fKJ7Y.7z.part`, 379.011.072 bytes, y `N-asGdiPCFao.7z` de 0 bytes.
+
+Comando: `7z l /home/kat/Downloads/N-asGdiPCFao.IE4fKJ7Y.7z.part`
+Salida: `ERROR: Cannot open the file as archive`. Dos lecturas de `stat` separadas por 3 s mostraron el mismo tamaño y timestamp: descarga detenida o pausada.
+
+Comando: `cafe-debug info`
+Salida: `cafe-debug: no console address: pass --console ADDR or set WIIU_CONSOLE`.
+
+Decisión: reescribir el plan para `SCES-53133`. La pila de 68 parches de KIexster y las 6.482 funciones son datos de USA; para PAL se tratan como estimaciones, no como resultados. La pila de parches de USA no se importa sin verificación.
+
+## 2026-12-18 10:52 — Repo local, README y este registro
+
+Acciones: `git init` en el directorio del proyecto, `.gitignore` con claves de consola e imágenes, `README.md` con estado real y reglas, `docs/devlog.md` con este registro, copia del plan a `docs/wiiu-port-plan.md`, y actualización de `PROGRESO.md`.
+
+Decisión: commitear este bloque como un paso. El siguiente paso es configurar remotos y pedir los dos datos que bloquean: IP de la consola y decisión de empaquetado de fase 3.

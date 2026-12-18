@@ -1,0 +1,84 @@
+# God of War: WII U EDITION
+
+Port nativo de **God of War (PlayStation 2, edición PAL, `SCES-53133`)** a **Wii U**, construido con `devkitPPC` + `wut`. El objetivo no es emular la PS2 dentro de la Wii U: es recompilar el código del juego y sustituir cada subsistema de hardware por su equivalente en consola.
+
+| Destino | Valor |
+|---|---|
+| Plataforma | Wii U (PowerPC big-endian, GX2, AX) |
+| Toolchain | `devkitPPC` + `wut`, `powerpc-eabi-gcc` 16.2.0 |
+| Disco de entrada | PAL `SCES-53133` / `SCES_531.33`, aportado por el usuario |
+| Recompilador | PS2Recomp (R5900 → C++) |
+| Renderer | GX2, con shaders CafeGLSL para función fija GS |
+| VU0 / VU1 | SIMD VMX de 128 bits |
+| Audio | AX sobre `sndcore2` |
+| Evidencia válida | Solo Wii U original con Aroma + `cafe-debug` |
+
+## Estado actual
+
+| Área | Estado | Detalle |
+|---|---|---|
+| Plan de fase 0 | Cerrado | `docs/wiiu-port-plan.md`, 8 secciones |
+| Objetivo regional | PAL | `SCES-53133`, decidido por el usuario el 2026-12-18 |
+| Cuenta de GitHub | Activa | `Ukiyoprogramacosas` |
+| Repo en GitHub | Creado | `Ukiyoprogramacosas/God-of-War-WII-U-EDITION` |
+| Consola | Disponible | Wii U original con homebrew y agente `cafe-debug` instalado |
+| IP de consola | Pendiente | `cafe-debug info` exige `--console ADDR` o `WIIU_CONSOLE` |
+| Imagen PAL | Descargando | `N-asGdiPCFao.IE4fKJ7Y.7z.part`; `7z l` aún falla |
+| `ps2_recomp` | Sin compilar | Fase 5; host Linux, se usa el plan B con GCC |
+| Artefacto `.rpx` | No existe | Fases 10-11 |
+
+Este repositorio todavía no contiene código del juego ni del runtime. Contiene el plan, la evidencia y el registro de decisiones. Cada paso se commitea; `docs/devlog.md` explica el porqué de cada cambio.
+
+## Reglas del proyecto
+
+1. **Sin emuladores.** Ni Cemu, PCSX2, Dolphin, RPCS3, Citron, yuzu ni Ryujinx como banco de pruebas, atajo o evidencia. No se usa `ref/citron/` ni runners del repo de referencia.
+2. **Solo consola.** «Funciona» significa: arranca desde Aroma, llega al menú, carga el slot 1 y responde al pad en la Wii U del usuario. Se registran logs con `cafe-debug`.
+3. **Sin datos del juego en el repo.** El disco, el ELF y los assets se extraen en el host desde la copia del usuario y se leen en runtime desde SD. Nunca se commitean.
+4. **Sin secretos de consola.** `otp.bin`, `boss_keys.bin` e `idbe_keys.bin` están en `.gitignore`. Permanecen fuera del historial de git.
+5. **Un commit por paso.** Mensajes en inglés, imperativo, estilo Conventional Commits. Sin `Co-Authored-By`.
+6. **Puertas duras.** Si falta una herramienta o una medición, se detiene la fase y se reporta el comando y su salida exactos.
+
+## Estructura prevista
+
+```
+docs/
+  wiiu-port-plan.md     # Plan de fase 0 y contrato de decisiones
+  devlog.md             # Registro de desarrollo, comandos y resultados
+  wiiu-port.md          # Decisión de empaquetado (fase 3)
+  hw-test-log.md        # Evidencia de fase 12, solo consola
+port/
+  gow.toml              # Configuración PAL del recompilador (fase 6)
+  functions.csv         # Inventario de funciones del ELF PAL
+tools/
+  iso_extract.py        # Extracción con --layout (fase 6)
+  vu1/                  # Generadores VU0/VU1 (fase 7)
+src/
+  gs/                   # Backend GX2 (fase 8)
+  audio/                # Backend AX (fase 9)
+  host/                 # Memoria invitada, swap y helpers VMX
+ext/
+  PS2Recomp-kl/         # Worktree de terceros; ignorado por git
+```
+
+## Referencias estudiadas
+
+| Proyecto | Qué aporta | Licencia |
+|---|---|---|
+| `Waffle565/God-Of-War-Native-Port` | Pipeline de recompilación, `port/*.toml`, `tools/iso_extract.py`, ~500 VU1 | `main` sin licencia; `runtime` GPL-3.0 |
+| `ran-j/PS2Recomp` | Analizador, recompilador R5900, runtime e IOP | GPL-3.0 |
+| `Lisvindanu/un5-nx` | Límites reales de GS software y VU1 en consola Nintendo | GPL-3.0 |
+| `lemasterxar5/celosia-nx` | Capa de renderer intercambiable con deko3d | GPL-3.0 |
+| `Ch1nguya/DKR-R-WII` | N64Recomp → devkitPPC/libogc, GX y audio nativos | MIT |
+| `sxdot/GT4-Revisited`, `gerisson1996/RESIDENT-CODE-VERONICA-NX-PORT` | Assets en SD, sin incluir el disco en el paquete | MIT |
+
+No se copia código de `main` de la referencia. Solo se adoptan ideas y rutas documentadas.
+
+## Legal
+
+El juego y sus assets pertenecen a sus titulares. Este proyecto no distribuye discos, ELF, textures, audio ni claves de consola. El usuario aporta su propia copia PAL y su propia Wii U. El fork se creó con autorización explícita del usuario; eso no cubre reutilizar código sin licencia de la rama `main` ajena.
+
+## Seguimiento
+
+- Plan completo: `docs/wiiu-port-plan.md`
+- Registro de cada paso: `docs/devlog.md`
+- Último paso y siguiente: `PROGRESO.md`

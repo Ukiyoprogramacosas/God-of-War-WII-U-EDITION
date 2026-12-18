@@ -1,0 +1,32 @@
+# Ignorados por diseño
+
+# Material privado de consola del usuario. Nunca se versiona.
+otp.bin
+boss_keys.bin
+idbe_keys.bin
+*.part
+
+# Imágenes y datos del juego aportados por el usuario.
+*.iso
+*.cue
+*.chd
+*.7z
+*.bin
+disc-*/
+iso-*/
+
+# Worktrees y código generado por terceros.
+ext/
+out/
+build/
+
+# Artefactos compilados y paquetes.
+*.rpx
+*.rpl
+*.wuhb
+*.wup
+
+# Metadatos locales y logs.
+.directory
+.DS_Store
+*.log
