@@ -129,3 +129,40 @@ Decisión: reescribir el plan para `SCES-53133`. La pila de 68 parches de KIexst
 Acciones: `git init` en el directorio del proyecto, `.gitignore` con claves de consola e imágenes, `README.md` con estado real y reglas, `docs/devlog.md` con este registro, copia del plan a `docs/wiiu-port-plan.md`, y actualización de `PROGRESO.md`.
 
 Decisión: commitear este bloque como un paso. El siguiente paso es configurar remotos y pedir los dos datos que bloquean: IP de la consola y decisión de empaquetado de fase 3.
+
+## 2026-12-18 11:05 — Fase 5: `ps2_recomp` compilado con GCC
+
+El clon git de upstream seguía fallando, así que se obtuvo el código por tarball:
+
+Comando: `curl -L --retry 4 --retry-delay 2 -o /tmp/opencode/PS2Recomp-main.tar.gz https://codeload.github.com/ran-j/PS2Recomp/tar.gz/refs/heads/main`
+Salida: 4,2 MB, `PS2Recomp-main/` con `CMakeLists.txt`, `ps2xRecomp/`, `ps2xRuntime/`, `ps2xAnalyzer/` y `LICENSE`.
+
+Comando: `tar -xOf /tmp/opencode/PS2Recomp-main.tar.gz PS2Recomp-main/ps2xRecomp/CMakeLists.txt`
+Hallazgo: C++20, `FetchContent` para `elfio` Release_3.12, `toml11` v4.4.0, `fmt` 12.1.0, `libdwarf` v2.2.0 y `rabbitizer` 1.14.3; objetivo `ps2_recomp`. La raíz añade `-msse4.1` en x86_64 y usa `sse2neon` solo en ARM.
+
+Primer intento: `cmake -S ext/PS2Recomp -B out/build-ps2recomp ...` dentro del proyecto. Salida: timeout de 600 s; `_deps` solo tenía `elfio-src` y `toml11-src`. Los clones de `fmt`, `libdwarf` y `rabbitizer` se colgaron.
+
+Corrección: descargar los tres tarballs restantes con `codeload.github.com/<repo>/tar.gz/refs/tags/<tag>` y pasar `FETCHCONTENT_SOURCE_DIR_<NAME>` apuntando a directorios locales. `libdwarf` se extrajo como `libdwarf-code-2.2.0` y se renombró a `libdwarf`. CMake configuró en 5,6 s con avisos `Interprocedural optimization not supported`, no bloqueantes.
+
+Segundo fallo real: `cmake --build out/build-ps2recomp --target ps2_recomp` → `ps2xRecomp/CMakeFiles/ps2_recomp_lib.dir/build.make:76: *** target pattern contains no '%'. Stop.` Causa: la ruta del proyecto contiene `:`, y GNU Make interpreta `GOD\ OF\ WAR:\ WII\ U\ EDITION` como separador de targets en las reglas de dependencias.
+
+Corrección: copiar la fuente a `/tmp/opencode/ps2recomp-src` y configurar en `/tmp/opencode/build-ps2recomp`, ruta sin `:`. Comando final:
+
+```
+cmake --build /tmp/opencode/build-ps2recomp --target ps2_recomp -j"$(nproc)"
+```
+
+Salida: `[100%] Built target ps2_recomp`. Binario copiado a `tools/bin/ps2_recomp`, 2,3 MB. `tools/bin/` está en `.gitignore`.
+
+Verificación: `tools/bin/ps2_recomp --help` no existe como opción; el programa trata el primer argumento como archivo TOML y devuelve:
+
+```
+[recompiler] parsing config
+Failed to initialize recompiler
+  [error] config - Error parsing configuration file: toml::parse: error opening file "--help"
+  [error] initialize - toml::parse: error opening file "--help"
+```
+
+Esto confirma que el binario arranca y usa `toml11`; la fase 6 necesita un `port/gow.toml` PAL real. El pipeline Windows/MSVC del plan se sustituye por GCC 14 en Linux según el plan B ya documentado.
+
+Decisión: cerrar fase 5 con commit `build: compile ps2_recomp with GCC`. Quedan pendientes la IP de la consola, la imagen PAL completa y la decisión de empaquetado.

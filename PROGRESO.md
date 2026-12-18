@@ -4,17 +4,17 @@ Este archivo se actualiza al final de cada paso y se commitea en cada paso. Si l
 
 ## Último paso ejecutado
 
-- Plan reescrito para PAL `SCES-53133`: `wiiu-port-plan.md` y su copia en `docs/`.
-- Repo local inicializado en este directorio con `origin` al fork de GitHub y `upstream` al repo original.
-- `README.md`, `docs/devlog.md`, `.gitignore` y este archivo añadidos y commiteados.
-- Fork remoto: `Ukiyoprogramacosas/God-of-War-WII-U-EDITION`. El clon por red falló tres veces, por eso el repo se inicializó aquí.
-- Consola confirmada por el usuario: Wii U original con homebrew y `cafe-debug` instalado. Falta la IP.
+- Fase 5 cerrada: `ps2_recomp` compilado con GCC 14 en `/tmp/opencode/build-ps2recomp` y copiado a `tools/bin/ps2_recomp` (2,3 MB, ignorado por git).
+- Fuente obtenida por tarball de `ran-j/PS2Recomp@main`; dependencias `elfio`, `toml11`, `fmt`, `libdwarf` y `rabbitizer` vendorizadas en `/tmp/opencode/deps`.
+- Fallo documentado: el `:` en la ruta del proyecto rompe reglas de GNU Make; por eso la compilación ocurre fuera de esa ruta.
+- `docs/devlog.md` y `.gitignore` actualizados con la evidencia; commit `build: compile ps2_recomp with GCC`.
+- Consola confirmada por el usuario: Wii U original con homebrew y agente `cafe-debug` funcionando en hardware real. Falta la IP.
 
 ## Siguiente paso
 
-1. Preguntar al usuario: IP de la consola para `cafe-debug --console <IP> info` y decisión de empaquetado de fase 3 (`¿WUP instalable o `.wuhb` para Aroma?`).
-2. Verificar la consola con `cafe-debug` y cerrar los spikes 1, 2 y 4 en un ciclo.
-3. Esperar a que termine `N-asGdiPCFao.IE4fKJ7Y.7z.part` para extraer el ELF PAL; mientras tanto, crear el esqueleto de fase 5 y compilar `ps2_recomp` con GCC.
+1. Preguntar al usuario la IP de la consola para `cafe-debug --console <IP> info` y la decisión de empaquetado de fase 3 (`¿WUP instalable o `.wuhb` para Aroma?`).
+2. Verificar la consola y cerrar los spikes 1, 2 y 4 en un ciclo de hardware.
+3. Esperar a que termine `N-asGdiPCFao.IE4fKJ7Y.7z.part` para extraer el ELF `SCES_531.33` y generar `port/gow.toml` (fase 6).
 
 ## Estado de bloqueos
 

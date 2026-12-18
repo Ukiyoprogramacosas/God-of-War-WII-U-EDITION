@@ -20,6 +20,9 @@ ext/
 out/
 build/
 
+# Herramientas compiladas en local.
+tools/bin/
+
 # Artefactos compilados y paquetes.
 *.rpx
 *.rpl
