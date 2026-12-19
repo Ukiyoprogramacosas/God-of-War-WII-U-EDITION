@@ -34,3 +34,5 @@ tools/bin/
 .DS_Store
 *.log
 sesion.txt
+__pycache__/
+*.pyc
