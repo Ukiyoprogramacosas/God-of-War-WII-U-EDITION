@@ -224,3 +224,15 @@ Hallazgo al leer `/tmp/opencode/refdocs/build-and-run.md`: el pipeline descrito 
 Imagen PAL: `N-asGdiPCFao.IE4fKJ7Y.7z.part` iba por 2.147.467.264 bytes a las 20:44:13; sigue creciendo. El `.7z` final sigue en 0 bytes.
 
 Decisión: commit `docs: correct PAL function-count reference`. Siguiente: inspeccionar la interfaz de `ps2_analyzer` y preparar la fase 6 mientras termina la descarga.
+
+## 2026-12-18 20:48 — `ps2_analyzer` compilado
+
+- `PS2X_BUILD_ANALYZER=OFF` en el build existente; el target `ps2_analyzer` depende de `nlohmann_json` v3.11.3, ausente en el host y con `FetchContent` por git. Descargado el tarball por codeload (`/tmp/opencode/nlohmann-json.tar.gz`, 7,7 MB) y extraído en `/tmp/opencode/nlohmann-json-src`.
+- Reconfigurado `/tmp/opencode/build-ps2recomp-kl` con `-DFETCHCONTENT_FULLY_DISCONNECTED=ON`, las cinco fuentes vendorizadas, `-DFETCHCONTENT_SOURCE_DIR_NLOHMANN_JSON=/tmp/opencode/nlohmann-json-src`, `-DPS2X_BUILD_RECOMP=ON -DPS2X_BUILD_RUNTIME=OFF -DPS2X_BUILD_ANALYZER=ON -DPS2X_BUILD_TEST=OFF -DPS2X_BUILD_STUDIO=OFF`.
+- `cmake --build /tmp/opencode/build-ps2recomp-kl --target ps2_analyzer -j$(nproc)` → `[100%] Built target ps2_analyzer`.
+- Instalado en `tools/bin/ps2_analyzer` (13.812.608 bytes, ignorado). Sin argumentos imprime `Usage: ps2_analyzer <input_elf> <output_toml> [sce_symbol_db_dir]` y sale con código 1.
+- Interfaz confirmada en `/tmp/opencode/ps2recomp-kl-src/ps2xAnalyzer/src/analyzer_main.cpp`: `ps2_analyzer <input_elf> <output_toml> [sce_symbol_db_dir]`, base de símbolos SCE embebida por defecto.
+- Descargado `/tmp/opencode/refdocs/elf-and-recompilation.md`; documenta el pipeline PAL `SCES_531.33`: el analyzer genera `port/gow.toml` con 82 funciones SDK, vaciar `patches.instructions` (73 falsos positivos de código automodificable en `.data` WAX; 0x26C808 rompía 989snd), `ghidra_output = "port/functions.csv"`, 6 blobs de kernel en `skip`, `patch_cop0=true`, `patch_cache=true`, y el mapa propio de 6.482 funciones.
+- Imagen PAL: 2.423.701.504 bytes a las 20:48:26; sigue creciendo.
+
+Decisión: commit `build: compile ps2_analyzer with GCC`. Siguiente: actualizar el plan con los requisitos PAL de fase 6 y preparar un generador propio de `port/functions.csv`.
