@@ -10,7 +10,8 @@ Este archivo se actualiza al final de cada paso y se commitea en cada paso. Si l
 - Licencia GPL-3.0 añadida (`LICENSE`) y `README.md` actualizado.
 - Plan corregido y sección 7.1 añadida con el pipeline PAL de fase 6 (analyzer → editar TOML → mapa propio → `ps2_recomp`); copias raíz/docs sincronizadas.
 - `tools/build_function_map.py` propio escrito y probado con ELF sintético: 4 funciones con `--j-mode all`, tabla switch filtrada, seed name preservado; README actualizado.
-- Imagen PAL sigue descargándose: `N-asGdiPCFao.IE4fKJ7Y.7z.part` 3.051.110.400 bytes a 20:54; `7z l` aún falla.
+- Rama `wiiu/port-20261218` subida al fork con `git -c credential.helper= -c credential.helper='!gh auth git-credential' push -u origin wiiu/port-20261218` (`push_rc=0`); el push normal falló por falta de helper HTTPS.
+- Imagen PAL sigue descargándose: `N-asGdiPCFao.IE4fKJ7Y.7z.part` 3.124.248.576 bytes a 20:55; `7z l` aún falla.
 - Fase 3 cerrada: Aroma `.wuhb`; Fase 5 cerrada; IP de consola pendiente por decisión del usuario.
 
 ## Siguiente paso

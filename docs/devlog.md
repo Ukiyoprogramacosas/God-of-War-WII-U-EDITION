@@ -262,3 +262,12 @@ Implementación propia (sin copiar `tools/find_functions.py` de `main`) del mapa
 - Imagen PAL: 3.051.110.400 bytes a las 20:54:34; sigue creciendo.
 
 Decisión: commit `feat: add ELF function map builder`. Siguiente: esperar a que la imagen PAL termine; al extraer el ELF, validar el mapa contra el conteo de referencia de 6.482 y ajustar `--j-mode`/fronteras con datos reales.
+
+## 2026-12-18 20:56 — Primera subida de la rama al fork
+
+- `git push -u origin wiiu/port-20261218` falló con `remote: Invalid username or token. Password authentication is not supported for Git operations.` y `push_rc=128` porque el remoto HTTPS no tenía helper de credenciales.
+- `gh auth status`: cuenta activa `Ukiyoprogramacosas` en github.com vía keyring; scopes `gist`, `read:org`, `repo`.
+- Subida sin tocar la configuración global: `git -c credential.helper= -c credential.helper='!gh auth git-credential' push -u origin wiiu/port-20261218` → `[new branch] wiiu/port-20261218 -> wiiu/port-20261218`, `push_rc=0`; rama configurada con upstream `origin/wiiu/port-20261218`.
+- Imagen PAL: 3.124.248.576 bytes a las 20:55:42; sigue creciendo.
+
+Decisión: commit `docs: record initial branch push`. Siguiente: mantener la rama sincronizada y continuar con el ELF PAL cuando termine la descarga.

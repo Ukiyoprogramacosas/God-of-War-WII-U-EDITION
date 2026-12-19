@@ -21,6 +21,7 @@ Port nativo de **God of War (PlayStation 2, edición PAL, `SCES-53133`)** a **Wi
 | Objetivo regional | PAL | `SCES-53133`, decidido por el usuario el 2026-12-18 |
 | Cuenta de GitHub | Activa | `Ukiyoprogramacosas` |
 | Repo en GitHub | Creado | `Ukiyoprogramacosas/God-of-War-WII-U-EDITION` |
+| Rama remota | Subida | `wiiu/port-20261218` en `origin`; primer checkpoint empujado el 2026-12-18 |
 | Consola | Disponible | Wii U original con homebrew y agente `cafe-debug` instalado |
 | IP de consola | Pendiente | `cafe-debug info` exige `--console ADDR` o `WIIU_CONSOLE` |
 | Empaquetado | Decidido | Aroma `.wuhb` vía `wuhbtool`; ver `docs/wiiu-port.md` |
