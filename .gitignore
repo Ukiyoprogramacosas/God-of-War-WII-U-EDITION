@@ -12,7 +12,9 @@ idbe_keys.bin
 *.chd
 *.7z
 *.bin
+disc/
 disc-*/
+iso/
 iso-*/
 
 # Worktrees y código generado por terceros.

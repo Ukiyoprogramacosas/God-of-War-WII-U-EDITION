@@ -297,3 +297,12 @@ Decisión: commit `docs: record synthetic phase 6 smoke test`. Siguiente: espera
 - Imagen PAL: 4.812.619.776 bytes a las 21:10:50; sigue creciendo, el `.7z` final sigue en 0 bytes.
 
 Decisión: commit `chore: ignore generated recompile output`. Siguiente: esperar la imagen PAL y ejecutar la extracción/fase 6.
+
+## 2026-12-18 21:31 — Imagen PAL completa, archivo cifrado
+
+- La descarga terminó: `/home/kat/Downloads/N-asGdiPCFao.7z` = **7.061.327.202 bytes**, mtime `2026-12-18 21:30:45 -0400`; el `.part` desapareció.
+- `7z l /home/kat/Downloads/N-asGdiPCFao.7z` pide contraseña. `7z l -p''` falla con `Cannot open encrypted archive. Wrong password?`.
+- No se ha extraído nada; el `.7z` está ignorado por git. `.gitignore` añade `disc/` e `iso/` para la extracción futura.
+- Espacio libre: 54 GB en `/`; suficiente para ISO de 8,018,624,512 bytes y `disc/`.
+
+Decisión: commit `docs: record PAL download completion`. Siguiente: obtener la contraseña del archivo o una extracción del usuario y validar los 16 archivos/layout.
