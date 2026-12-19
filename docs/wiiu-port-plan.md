@@ -122,7 +122,7 @@ Una sola opción por decisión, con su porqué:
 3. **Audio: SPU2 a AX con alcance mínimo declarado.** Se mapean las voces LIBSD/989snd del juego a voces AX a través de `sndcore2`. Alcance mínimo: decodificación ADPCM de las voces usadas por music y SFX, mezcla y salida audible en TV y GamePad. Quedan fuera de este alcance inicial la paridad de reverb/efectos SPU2 y el modelado de registros; se declaran como pendientes, no como funcionando.
 4. **Assets: ruta exacta `fs:/vol/external01/wiiu/apps/gowu/data/`.** Formato: archivos sueltos extraídos del disco PAL del usuario con `tools/iso_extract.py --layout`, incluyendo `.disc_layout` y `.disc_meta`, más el ELF `SCES_531.33`. Momento de conversión: en el host, antes del empaquetado; en runtime solo lectura. Razón: `docs/disc.md` exige lectura de archivos extraídos porque `SMPD_IOP` hace raw sector reads, y la fase 10 detiene el port si hay lecturas del ISO en runtime.
 5. **Endianness: swap en accesos con macros centralizadas**, según la sección 4.1.
-6. **Empaquetado: sin decidir.** Se pregunta al usuario en la fase 3 y no se cambia sin permiso. La skill exige `.wuhb`; el plan del usuario permite WUP. Conflicto registrado en la sección 8.
+6. **Empaquetado: Aroma (`.wuhb`) mediante `wuhbtool`.** Decidido por el usuario en fase 3 el 2026-12-18; ver `docs/wiiu-port.md`. WUP queda descartado salvo decisión posterior explícita. La skill exige `.wuhb`; `wuhbtool` está presente y `makerom` ausente.
 
 ## 6. Spikes antes del trabajo grande
 
@@ -152,7 +152,7 @@ Si un spike falla, se reescribe el plan antes de la fase 6. No se empieza a reco
 | 8 — S5 GS a GX2 | S5 | Cada modo de mezcla y formato de textura traducido o con respaldo declarado | `feat: add GX2 renderer backend` |
 | 9 — S6 audio | S6 | Pista decodificada y reproducible, o etapa marcada no aplicable | `feat: add AX audio backend` |
 | 10 — S7 enlace | S7 | `.rpx` generado, tamaño dentro de 1 GiB, ruta de assets declarada y sin lectura de ISO en runtime | `build: link .rpx against wut` |
-| 11 — S8 empaquetado | S8 | Artefacto generado con hash registrado; decisión de fase 3 respetada | `build: package for <wup\|aroma>` |
+| 11 — S8 empaquetado | S8 | `.wuhb` en `dist/gowu/wiiu/apps/gowu/gowu.wuhb` con hash registrado | `build: package for aroma` |
 | 12 — S9 hardware | S9 | Arranca, menú, slot 1, pad; fps y estabilidad registrados en `docs/hw-test-log.md` | `test: verify boot, menu and slot 1 on hardware` |
 | 13 — Push | — | `git push -u origin "$BR"` y rama visible en `gh repo view --web` | — |
 
@@ -166,8 +166,8 @@ Si un spike falla, se reescribe el plan antes de la fase 6. No se empieza a reco
 | Imagen PAL incompleta en Descargas | Alta | Alto | Esperar a que termine `N-asGdiPCFao.IE4fKJ7Y.7z.part`; no sustituir por imagen USA ni por otra región |
 | Pila de parches USA no aplicable a PAL | Alta | Medio | Generar TOML PAL propio; no importar `ext/PS2Recomp-kl` sin verificar cada parche |
 | CafeGLSL ausente | Alta | Alto | Instalar 0.2.0 en fase 1; si no, parar en fase 8 |
-| Makerom ausente si se elige WUP | Media | Medio | Elegir Aroma en fase 3 si el usuario quiere evitarlo; decisión suya |
-| Skill exige `.wuhb`, plan permite WUP | Media | Medio | Registrado; fase 3 decide; si WUP, documentar excepción al contrato |
+| Makerom ausente si se cambiara a WUP | Baja | Medio | Descartado en fase 3; si el usuario cambia, instalar makerom y documentar |
+| Paquete `.wuhb` mal ubicado o `.rpx` suelto | Media | Medio | `wuhbtool` + `dist/gowu/wiiu/apps/gowu/gowu.wuhb`; validar árbol |
 | Modos de mezcla GS sin traducción GX2 | Alta | Alto | Inventario de modos y formatos antes de cerrar fase 8; respaldo declarado por modo |
 | Coste de byte-swap en EE | Media | Alto | Medir en spike 2/3; si supera el presupuesto, reescribir plan antes de fase 6 |
 | MMI sin equivalente VMX (`PMULTH` conocido) | Media | Alto | Helper centralizado y A/B; ninguna instrucción marcada sin verificar |
@@ -181,4 +181,4 @@ Si un spike falla, se reescribe el plan antes de la fase 6. No se empieza a reco
 
 **Criterios de abandono:** no hay consola accesible al llegar a fase 11; la Puerta 0 de la skill no pasa con números; un spike falla dos veces; tres ciclos consecutivos sin llegar al menú; el único camino viable es GS por software; el conflicto de licencia de `main` impide escribir código nuevo sin infringir la regla; aparece una lectura de ISO en runtime que no se puede eliminar.
 
-**Estado del plan:** cerrado en cuanto a decisiones de sección 5, con objetivo PAL `SCES-53133`. Abierto en cuatro puntos que no se pueden cerrar aquí: IP de la consola, descarga completa de la imagen PAL, mediciones de Puerta 0 y decisión de empaquetado de fase 3.
+**Estado del plan:** cerrado en cuanto a decisiones de sección 5, con objetivo PAL `SCES-53133` y empaquetado Aroma `.wuhb`. Abierto en tres puntos que no se pueden cerrar aquí: IP de la consola, descarga completa de la imagen PAL y mediciones de Puerta 0.

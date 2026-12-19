@@ -23,9 +23,10 @@ Port nativo de **God of War (PlayStation 2, edición PAL, `SCES-53133`)** a **Wi
 | Repo en GitHub | Creado | `Ukiyoprogramacosas/God-of-War-WII-U-EDITION` |
 | Consola | Disponible | Wii U original con homebrew y agente `cafe-debug` instalado |
 | IP de consola | Pendiente | `cafe-debug info` exige `--console ADDR` o `WIIU_CONSOLE` |
+| Empaquetado | Decidido | Aroma `.wuhb` vía `wuhbtool`; ver `docs/wiiu-port.md` |
 | Imagen PAL | Descargando | `N-asGdiPCFao.IE4fKJ7Y.7z.part`; `7z l` aún falla |
-| `ps2_recomp` | Sin compilar | Fase 5; host Linux, se usa el plan B con GCC |
-| Artefacto `.rpx` | No existe | Fases 10-11 |
+| `ps2_recomp` | Compilado | GCC 14 en Linux; binario en `tools/bin/ps2_recomp` (ignorado) |
+| Artefacto `.rpx` / `.wuhb` | No existe | Fases 10-11 |
 
 Este repositorio todavía no contiene código del juego ni del runtime. Contiene el plan, la evidencia y el registro de decisiones. Cada paso se commitea; `docs/devlog.md` explica el porqué de cada cambio.
 

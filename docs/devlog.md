@@ -180,3 +180,13 @@ Cambios realizados:
 Verificación: `grep -n -i "cemu\|WUP\|emulador"` sobre la skill confirma que las menciones a Cemu quedaron solo en la lista de prohibidos y que WUP/.wuhb aparecen como opciones según decisión del usuario.
 
 Decisión: registrar el cambio en el devlog y commitearlo. El siguiente paso sigue siendo pedir IP de consola y decisión de empaquetado.
+
+## 2026-12-18 11:30 — Fase 3 cerrada: empaquetado Aroma (`.wuhb`)
+
+Preguntas al usuario: IP de consola → «Configurar después»; empaquetado de fase 3 → «Aroma (.wuhb)».
+
+Escrito `docs/wiiu-port.md`: decisión, motivo (`wuhbtool` presente, `makerom` ausente, sin NAND ni title ID), alternativa WUP descartada, ruta `dist/gowu/wiiu/apps/gowu/gowu.wuhb` y assets en `fs:/vol/external01/wiiu/apps/gowu/data/`.
+
+Actualizados `README.md` (estado real y empaquetado decidido), `wiiu-port-plan.md` y `docs/wiiu-port-plan.md` (decisión 6, fase 11, riesgos y estado). Añadido `sesion.txt` a `.gitignore`.
+
+Decisión: commit `docs: decide Aroma .wuhb packaging`. El siguiente paso es comprobar si la imagen PAL terminó de descargarse; si sigue incompleta, preparar la extracción con las herramientas de la referencia y esperar la IP de la consola.
