@@ -76,7 +76,9 @@ No se copia código de `main` de la referencia. Solo se adoptan ideas y rutas do
 
 ## Legal
 
-El juego y sus assets pertenecen a sus titulares. Este proyecto no distribuye discos, ELF, textures, audio ni claves de consola. El usuario aporta su propia copia PAL y su propia Wii U. El fork se creó con autorización explícita del usuario; eso no cubre reutilizar código sin licencia de la rama `main` ajena.
+El juego y sus assets pertenecen a sus titulares. Este proyecto no distribuye discos, ELF, texturas, audio ni claves de consola. El usuario aporta su propia copia PAL y su propia Wii U.
+
+Licencia del proyecto: **GPL-3.0** (`LICENSE`). `ran-j/PS2Recomp` y la rama `runtime` de `Waffle565/God-Of-War-Native-Port` son GPL-3.0; el runtime patcheado se usa como worktree ignorado en `ext/PS2Recomp-kl/` y el proyecto se distribuye bajo la misma licencia. `tools/iso_extract.py` es implementación propia. La rama `main` de la referencia no declara licencia y no se reutiliza su código. El fork se creó con autorización explícita del usuario; eso no cubre reutilizar código sin licencia de la rama `main` ajena.
 
 ## Seguimiento
 

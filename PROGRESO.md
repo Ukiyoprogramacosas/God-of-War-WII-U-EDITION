@@ -4,20 +4,21 @@ Este archivo se actualiza al final de cada paso y se commitea en cada paso. Si l
 
 ## Último paso ejecutado
 
-- Fase 3 cerrada: usuario elige Aroma (`.wuhb`); documentado en `docs/wiiu-port.md` y actualizado el plan.
-- Skill `/home/kat/.config/opencode/skills/wiiu-recomp/SKILL.md` actualizada con las reglas del usuario: commit por paso, devlog, `PROGRESO.md`, README detallado, sin emuladores y empaquetado `.wuhb`/WUP según decisión de fase 3.
-- Fase 5 cerrada: `ps2_recomp` compilado con GCC 14 en `/tmp/opencode/build-ps2recomp` y copiado a `tools/bin/ps2_recomp` (2,3 MB, ignorado por git).
-- Consola confirmada por el usuario: Wii U original con homebrew y agente `cafe-debug` funcionando en hardware real. IP pendiente por decisión del usuario (configurar después).
+- Runtime GPL de referencia (`runtime` branch) extraído a `ext/PS2Recomp-kl/` (ignorado) y recompilador patcheado compilado: `tools/bin/ps2_recomp` (2,3 MB, ignorado).
+- Extractor propio `tools/iso_extract.py` escrito y probado con ISO sintético: 1 archivo, `.disc_layout` y `.disc_meta` (3 sectores, 6156 bytes) correctos.
+- Licencia GPL-3.0 añadida (`LICENSE`) y `README.md` actualizado.
+- Imagen PAL sigue incompleta: `N-asGdiPCFao.IE4fKJ7Y.7z.part` 1.912.127.488 bytes, estancada desde 16:41; `7z l` falla.
+- Fase 3 cerrada: Aroma `.wuhb`; Fase 5 cerrada; IP de consola pendiente por decisión del usuario.
 
 ## Siguiente paso
 
-1. Comprobar si la imagen PAL `N-asGdiPCFao.IE4fKJ7Y.7z.part` terminó; si no, preparar extracción con `tools/iso_extract.py` de la referencia mientras se espera.
-2. Cuando el usuario pase la IP: `cafe-debug --console <IP> info` y cerrar los spikes 1, 2 y 4 en un ciclo de hardware.
-3. Extraer el ELF `SCES_531.33` y generar `port/gow.toml` (fase 6).
+1. Cuando termine la imagen PAL, ejecutar `python3 tools/iso_extract.py <iso> disc --layout` y validar los 16 archivos, `SCES_531.33` y `layer1 1902112`.
+2. Con `SCES_531.33` extraído, generar `port/gow.toml` para fase 6.
+3. Cuando el usuario pase la IP: `cafe-debug --console <IP> info` y cerrar los spikes 1, 2 y 4 en un ciclo de hardware.
 
 ## Estado de bloqueos
 
 - `cafe-debug info` → `no console address: pass --console ADDR or set WIIU_CONSOLE`.
-- `7z l N-asGdiPCFao.IE4fKJ7Y.7z.part` → `Cannot open the file as archive`; la descarga está pausada/incompleta.
-- Toolkit: devkitPro, wut, `powerpc-eabi-gcc` 16.2.0, `wuhbtool` y `elf2rpl` presentes. Faltan `makerom`, CafeGLSL, MSVC x64 y Python 3.11.
+- `7z l N-asGdiPCFao.IE4fKJ7Y.7z.part` → `Cannot open the file as archive`; descarga pausada/incompleta.
+- Toolkit: devkitPro, wut, `powerpc-eabi-gcc` 16.2.0, `wuhbtool`, `elf2rpl` y `ps2_recomp` presentes. Faltan `CafeGLSL`, MSVC x64 y Python 3.11.
 - Archivos sensibles `otp.bin`, `boss_keys.bin`, `idbe_keys.bin` quedan fuera de git por `.gitignore`.

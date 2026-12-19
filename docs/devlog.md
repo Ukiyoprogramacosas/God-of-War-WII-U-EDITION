@@ -190,3 +190,29 @@ Escrito `docs/wiiu-port.md`: decisión, motivo (`wuhbtool` presente, `makerom` a
 Actualizados `README.md` (estado real y empaquetado decidido), `wiiu-port-plan.md` y `docs/wiiu-port-plan.md` (decisión 6, fase 11, riesgos y estado). Añadido `sesion.txt` a `.gitignore`.
 
 Decisión: commit `docs: decide Aroma .wuhb packaging`. El siguiente paso es comprobar si la imagen PAL terminó de descargarse; si sigue incompleta, preparar la extracción con las herramientas de la referencia y esperar la IP de la consola.
+
+## 2026-12-18 20:35 — Runtime de referencia y extractor propio
+
+Estado de la imagen PAL: `/home/kat/Downloads/N-asGdiPCFao.IE4fKJ7Y.7z.part` creció a 1.912.127.488 bytes (timestamp 2026-12-18 16:41:45 -0400) y dos `stat` separados por 2 s dan el mismo tamaño. `7z l` sigue devolviendo `Cannot open the file as archive`: la descarga está incompleta o pausada. No se extrae nada del 7z todavía.
+
+Comandos:
+- `curl -L --retry 3 --retry-delay 2 -sS -o /tmp/opencode/gow-runtime.tar.gz https://codeload.github.com/Waffle565/God-Of-War-Native-Port/tar.gz/refs/heads/runtime` → 5,3 MB.
+- Extraído a `ext/PS2Recomp-kl/` (ignorado por git). `LICENSE` confirma GPL-3.0 y el árbol contiene `ps2xRecomp`, `ps2xRuntime`, `ps2xIOP`, `ps2xAnalyzer`, `ps2xStudio`, `ps2xTest` y `vita`.
+- `cp -a ext/PS2Recomp-kl /tmp/opencode/ps2recomp-kl-src` y configuración/build fuera de la ruta con `:` usando las dependencias vendorizadas: `cmake -S /tmp/opencode/ps2recomp-kl-src -B /tmp/opencode/build-ps2recomp-kl ...` y `cmake --build ... --target ps2_recomp -j$(nproc)` → `[100%] Built target ps2_recomp`.
+- Binario instalado en `tools/bin/ps2_recomp` (2,3 MB, ignorado por git), sustituyendo al de `ran-j/PS2Recomp@main`.
+
+Extractor propio: `tools/iso_extract.py` (Python 3, sin dependencias externas, GPL-3.0 por la licencia del proyecto). Interfaz documentada en `docs/disc.md`: `python3 tools/iso_extract.py <iso> disc --layout`, opciones `--list` y `--only`. Implementa ISO9660 con PVD en sector 16, directorio raíz, segunda capa con PVD en `layer0` y extents relativos a `layer0 - 16`, escritura atómica `.tmp` + `rename`, `.disc_layout` con `sectors`/`layer1`/`file <lba> <size> <name>` y `.disc_meta` con registros `<I LSN` + sector de 2048 bytes para cada sector no vacío fuera de los archivos.
+
+Prueba sintética: `/tmp/opencode/make_test_iso.py` crea un ISO de 24 sectores con `SYSTEM.CNF;1` y un sector de metadatos. Salida:
+
+```
+      18           56 SYSTEM.CNF
+extraidos: 1 archivos en /tmp/opencode/test-out
+layout: 1 files, 3 metadata sectors, layer1=0
+```
+
+`.disc_layout` contiene `sectors 24`, `layer1 0`, `file 18 56 SYSTEM.CNF`; `.disc_meta` mide 6156 bytes (3 × 2052). `python3 -m py_compile tools/iso_extract.py` pasa.
+
+Añadido `LICENSE` GPL-3.0 y actualizado `README.md` con la licencia del proyecto y la procedencia del runtime. No se copió código de `tools/iso_extract.py` de `main`; el extractor se implementó desde la especificación de `docs/disc.md`.
+
+Decisión: commit `feat: add offline ISO extractor and GPL-3.0 license`. Siguiente: esperar la imagen PAL completa para extraer el ELF y generar `port/gow.toml`; la IP de consola sigue pendiente por decisión del usuario.
