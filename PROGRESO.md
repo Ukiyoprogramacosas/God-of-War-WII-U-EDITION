@@ -9,13 +9,14 @@ Este archivo se actualiza al final de cada paso y se commitea en cada paso. Si l
 - Extractor propio `tools/iso_extract.py` escrito y probado con ISO sintético: 1 archivo, `.disc_layout` y `.disc_meta` (3 sectores, 6156 bytes) correctos.
 - Licencia GPL-3.0 añadida (`LICENSE`) y `README.md` actualizado.
 - Plan corregido y sección 7.1 añadida con el pipeline PAL de fase 6 (analyzer → editar TOML → mapa propio → `ps2_recomp`); copias raíz/docs sincronizadas.
-- Imagen PAL sigue descargándose: `N-asGdiPCFao.IE4fKJ7Y.7z.part` 2.633.351.168 bytes a 20:50; `7z l` aún falla.
+- `tools/build_function_map.py` propio escrito y probado con ELF sintético: 4 funciones con `--j-mode all`, tabla switch filtrada, seed name preservado; README actualizado.
+- Imagen PAL sigue descargándose: `N-asGdiPCFao.IE4fKJ7Y.7z.part` 3.051.110.400 bytes a 20:54; `7z l` aún falla.
 - Fase 3 cerrada: Aroma `.wuhb`; Fase 5 cerrada; IP de consola pendiente por decisión del usuario.
 
 ## Siguiente paso
 
-1. Escribir `tools/build_function_map.py` propio según la sección 7.1 mientras termina la descarga.
-2. Cuando termine la imagen PAL, ejecutar `python3 tools/iso_extract.py <iso> disc --layout`, validar los 16 archivos/`SCES_531.33`/`layer1 1902112`, generar `port/gow.toml` con `ps2_analyzer` y ejecutar fase 6.
+1. Cuando termine la imagen PAL, ejecutar `python3 tools/iso_extract.py <iso> disc --layout`, validar los 16 archivos/`SCES_531.33`/`layer1 1902112`, generar `port/gow.toml` con `ps2_analyzer` y ejecutar el mapa propio (`--j-mode all`) contra el ELF real, comparando con las 6.482 funciones de referencia.
+2. Borrar `port/output` y ejecutar `tools/bin/ps2_recomp port/gow.toml > port/recomp.log` tras vaciar `patches.instructions`, revisar `skip`/`patch_cop0`/`patch_cache`; todo hueco → dirección y parar.
 3. Cuando el usuario pase la IP: `cafe-debug --console <IP> info` y cerrar los spikes 1, 2 y 4 en un ciclo de hardware.
 
 ## Estado de bloqueos

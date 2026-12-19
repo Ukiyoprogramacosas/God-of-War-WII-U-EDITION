@@ -25,7 +25,8 @@ Port nativo de **God of War (PlayStation 2, edición PAL, `SCES-53133`)** a **Wi
 | IP de consola | Pendiente | `cafe-debug info` exige `--console ADDR` o `WIIU_CONSOLE` |
 | Empaquetado | Decidido | Aroma `.wuhb` vía `wuhbtool`; ver `docs/wiiu-port.md` |
 | Imagen PAL | Descargando | `N-asGdiPCFao.IE4fKJ7Y.7z.part`; `7z l` aún falla |
-| `ps2_recomp` | Compilado | GCC 14 en Linux; binario en `tools/bin/ps2_recomp` (ignorado) |
+| `ps2_recomp` | Compilado | GCC en Linux; binario en `tools/bin/ps2_recomp` (ignorado) |
+| `ps2_analyzer` | Compilado | GCC en Linux; binario en `tools/bin/ps2_analyzer` (ignorado) |
 | Artefacto `.rpx` / `.wuhb` | No existe | Fases 10-11 |
 
 Este repositorio todavía no contiene código del juego ni del runtime. Contiene el plan, la evidencia y el registro de decisiones. Cada paso se commitea; `docs/devlog.md` explica el porqué de cada cambio.
@@ -52,6 +53,7 @@ port/
   functions.csv         # Inventario de funciones del ELF PAL
 tools/
   iso_extract.py        # Extracción con --layout (fase 6)
+  build_function_map.py # Mapa propia de funciones PAL (fase 6)
   vu1/                  # Generadores VU0/VU1 (fase 7)
 src/
   gs/                   # Backend GX2 (fase 8)
@@ -60,6 +62,15 @@ src/
 ext/
   PS2Recomp-kl/         # Worktree de terceros; ignorado por git
 ```
+
+## Herramientas propias
+
+```bash
+python3 tools/iso_extract.py <iso> disc --layout --list
+python3 tools/build_function_map.py disc/SCES_531.33 port/output port/functions.csv
+```
+
+`build_function_map.py` lee el ELF32 little-endian de PS2 y genera el CSV de funciones que consume `ps2_recomp`: inicios conocidos en `port/output`, targets `JAL`, y targets `J`, punteros de `.data`/`.rodata` y direcciones `lui`+`addiu`/`ori` solo si caen en frontera de función; descarta tablas de salto de ≥3 punteros contiguos que abarcan menos de 4 KB. Política `--j-mode all|known|off`; por defecto `all`.
 
 ## Referencias estudiadas
 
@@ -78,7 +89,7 @@ No se copia código de `main` de la referencia. Solo se adoptan ideas y rutas do
 
 El juego y sus assets pertenecen a sus titulares. Este proyecto no distribuye discos, ELF, texturas, audio ni claves de consola. El usuario aporta su propia copia PAL y su propia Wii U.
 
-Licencia del proyecto: **GPL-3.0** (`LICENSE`). `ran-j/PS2Recomp` y la rama `runtime` de `Waffle565/God-Of-War-Native-Port` son GPL-3.0; el runtime patcheado se usa como worktree ignorado en `ext/PS2Recomp-kl/` y el proyecto se distribuye bajo la misma licencia. `tools/iso_extract.py` es implementación propia. La rama `main` de la referencia no declara licencia y no se reutiliza su código. El fork se creó con autorización explícita del usuario; eso no cubre reutilizar código sin licencia de la rama `main` ajena.
+Licencia del proyecto: **GPL-3.0** (`LICENSE`). `ran-j/PS2Recomp` y la rama `runtime` de `Waffle565/God-Of-War-Native-Port` son GPL-3.0; el runtime patcheado se usa como worktree ignorado en `ext/PS2Recomp-kl/` y el proyecto se distribuye bajo la misma licencia. `tools/iso_extract.py` y `tools/build_function_map.py` son implementación propia. La rama `main` de la referencia no declara licencia y no se reutiliza su código. El fork se creó con autorización explícita del usuario; eso no cubre reutilizar código sin licencia de la rama `main` ajena.
 
 ## Seguimiento
 

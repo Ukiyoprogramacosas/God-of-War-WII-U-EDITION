@@ -247,3 +247,18 @@ Decisión: commit `build: compile ps2_analyzer with GCC`. Siguiente: actualizar 
 - Imagen PAL: 2.633.351.168 bytes a las 20:50:20; sigue creciendo. `cp wiiu-port-plan.md docs/wiiu-port-plan.md` y `diff -q` sin salida.
 
 Decisión: commit `docs: record PAL recompilation pipeline prep`. Siguiente: escribir `tools/build_function_map.py` propio mientras termina la descarga.
+
+## 2026-12-18 20:54 — `tools/build_function_map.py`
+
+Implementación propia (sin copiar `tools/find_functions.py` de `main`) del mapa de funciones de la sección 7.1:
+
+- Parsea ELF32 little-endian MIPS (`ET_EXEC`), secciones `.text` (o `SHF_EXECINSTR` si no hay `.text`) y datos `.data`/`.rodata` asignados.
+- Reconoce `jr $ra`, `j`, `jal`, `lui`, `addiu`, `ori`; calcula fronteras tras `jr $ra`/`j` y su delay slot, saltando relleno de `nop`.
+- Incluye inicios conocidos de `port/output/*_0xADDR.cpp`, `e_entry` y todos los targets `JAL`; añade targets `J`, punteros de datos y direcciones `lui`+`addiu`/`ori` en ≤8 instrucciones solo si caen en frontera; descarta runs de ≥3 punteros contiguos a `.text` que abarcan <4 KB (tablas switch).
+- CSV con cabecera `name,start,end,size`; fin = siguiente inicio, acotado a la sección. Nombres de seeds preservados.
+- Interfaz: `python3 tools/build_function_map.py <elf> <seed_dir> <output.csv> [--j-mode all|known|off]`; por defecto `all`.
+- Prueba sintética: `/tmp/opencode/make_test_elf.py` crea ELF con 18 instrucciones, un `jal`, un `j`, un pointer de datos, un `lui`+`addiu` y una tabla switch de 3 punteros. Resultado `--j-mode all`: 4 funciones, 1 tabla switch filtrada (3 palabras), code-built interior `0x100034` excluido; `--j-mode known`: 2 entradas al no tratar el `j` como tail-call. Con seed `sub_00100028_0x100028.cpp` el nombre se conserva. `python3 -m py_compile` pasa.
+- README actualizado con `ps2_analyzer`, estructura, uso y propiedad de la herramienta.
+- Imagen PAL: 3.051.110.400 bytes a las 20:54:34; sigue creciendo.
+
+Decisión: commit `feat: add ELF function map builder`. Siguiente: esperar a que la imagen PAL termine; al extraer el ELF, validar el mapa contra el conteo de referencia de 6.482 y ajustar `--j-mode`/fronteras con datos reales.
