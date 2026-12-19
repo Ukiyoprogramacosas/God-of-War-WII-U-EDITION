@@ -271,3 +271,12 @@ Decisión: commit `feat: add ELF function map builder`. Siguiente: esperar a que
 - Imagen PAL: 3.124.248.576 bytes a las 20:55:42; sigue creciendo.
 
 Decisión: commit `docs: record initial branch push`. Siguiente: mantener la rama sincronizada y continuar con el ELF PAL cuando termine la descarga.
+
+## 2026-12-18 21:00 — Preparador del TOML PAL
+
+- `tools/prepare_gow_toml.py` escrito: fija `ghidra_output = "port/functions.csv"` en `[general]` y reemplaza el array `patches.instructions` por `[]` dentro de `[patches]`, conservando el resto del TOML (stubs, skip, `patch_cop0`, `patch_cache`, performance). Escritura atómica.
+- Prueba sobre `/tmp/opencode/sample-gow.toml`: `ghidra_output = port/functions.csv`, `patches.instructions cleared: 3 entries`; `tomllib.load` confirma `{'instructions': []}`, `patch_cop0=True`, `patch_cache=True`. `py_compile` pasa.
+- README y sección 7.1 actualizados con el paso `ps2_analyzer` → `prepare_gow_toml.py` → `build_function_map.py`.
+- Imagen PAL: 3.376.660.480 bytes a las 21:00:11; sigue creciendo.
+
+Decisión: commit `feat: add PAL TOML preparer`. Siguiente: esperar la imagen PAL y ejecutar la cadena completa de fase 6 sobre el ELF real.

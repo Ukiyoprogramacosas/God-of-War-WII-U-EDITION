@@ -163,7 +163,7 @@ Pasos propios, sin copiar herramientas sin licencia de `main`:
 
 1. Extraer la imagen PAL con `python3 tools/iso_extract.py <iso> disc --layout`; validar `SCES_531.33` y los 16 archivos del layout documentado.
 2. `tools/bin/ps2_analyzer disc/SCES_531.33 port/gow.toml`; la base de símbolos SCE va embebida.
-3. Editar `port/gow.toml`:
+3. Ejecutar `python3 tools/prepare_gow_toml.py port/gow.toml` y revisar el resultado:
    - `ghidra_output = "port/functions.csv"`.
    - Vaciar `patches.instructions`: el analyzer añade 73 parches «Potential self-modifying code» porque `.data` está marcado WAX; son `sw` normales. El de `0x26C808` (puntero pending-batch `0x2A30C8` de 989snd) rompía la carga. No reañadirlos.
    - Revisar `skip` (6 blobs de kernel en `.data`), dejar `patch_cop0 = true` y `patch_cache = true`.

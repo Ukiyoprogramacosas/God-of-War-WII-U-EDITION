@@ -55,6 +55,7 @@ port/
 tools/
   iso_extract.py        # Extracción con --layout (fase 6)
   build_function_map.py # Mapa propia de funciones PAL (fase 6)
+  prepare_gow_toml.py   # Ajuste del TOML PAL de ps2_analyzer (fase 6)
   vu1/                  # Generadores VU0/VU1 (fase 7)
 src/
   gs/                   # Backend GX2 (fase 8)
@@ -68,10 +69,14 @@ ext/
 
 ```bash
 python3 tools/iso_extract.py <iso> disc --layout --list
+tools/bin/ps2_analyzer disc/SCES_531.33 port/gow.toml
+python3 tools/prepare_gow_toml.py port/gow.toml
 python3 tools/build_function_map.py disc/SCES_531.33 port/output port/functions.csv
 ```
 
 `build_function_map.py` lee el ELF32 little-endian de PS2 y genera el CSV de funciones que consume `ps2_recomp`: inicios conocidos en `port/output`, targets `JAL`, y targets `J`, punteros de `.data`/`.rodata` y direcciones `lui`+`addiu`/`ori` solo si caen en frontera de función; descarta tablas de salto de ≥3 punteros contiguos que abarcan menos de 4 KB. Política `--j-mode all|known|off`; por defecto `all`.
+
+`prepare_gow_toml.py` fija `ghidra_output = "port/functions.csv"` y vacía `patches.instructions` (los 73 parches falsos de código automodificable que añade el analizador); conserva `skip`, `patch_cop0` y `patch_cache`.
 
 ## Referencias estudiadas
 
@@ -90,7 +95,7 @@ No se copia código de `main` de la referencia. Solo se adoptan ideas y rutas do
 
 El juego y sus assets pertenecen a sus titulares. Este proyecto no distribuye discos, ELF, texturas, audio ni claves de consola. El usuario aporta su propia copia PAL y su propia Wii U.
 
-Licencia del proyecto: **GPL-3.0** (`LICENSE`). `ran-j/PS2Recomp` y la rama `runtime` de `Waffle565/God-Of-War-Native-Port` son GPL-3.0; el runtime patcheado se usa como worktree ignorado en `ext/PS2Recomp-kl/` y el proyecto se distribuye bajo la misma licencia. `tools/iso_extract.py` y `tools/build_function_map.py` son implementación propia. La rama `main` de la referencia no declara licencia y no se reutiliza su código. El fork se creó con autorización explícita del usuario; eso no cubre reutilizar código sin licencia de la rama `main` ajena.
+Licencia del proyecto: **GPL-3.0** (`LICENSE`). `ran-j/PS2Recomp` y la rama `runtime` de `Waffle565/God-Of-War-Native-Port` son GPL-3.0; el runtime patcheado se usa como worktree ignorado en `ext/PS2Recomp-kl/` y el proyecto se distribuye bajo la misma licencia. `tools/iso_extract.py`, `tools/build_function_map.py` y `tools/prepare_gow_toml.py` son implementación propia. La rama `main` de la referencia no declara licencia y no se reutiliza su código. El fork se creó con autorización explícita del usuario; eso no cubre reutilizar código sin licencia de la rama `main` ajena.
 
 ## Seguimiento
 

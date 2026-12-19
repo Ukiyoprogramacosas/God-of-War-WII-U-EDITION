@@ -10,14 +10,15 @@ Este archivo se actualiza al final de cada paso y se commitea en cada paso. Si l
 - Licencia GPL-3.0 añadida (`LICENSE`) y `README.md` actualizado.
 - Plan corregido y sección 7.1 añadida con el pipeline PAL de fase 6 (analyzer → editar TOML → mapa propio → `ps2_recomp`); copias raíz/docs sincronizadas.
 - `tools/build_function_map.py` propio escrito y probado con ELF sintético: 4 funciones con `--j-mode all`, tabla switch filtrada, seed name preservado; README actualizado.
+- `tools/prepare_gow_toml.py` escrito y probado: fija `ghidra_output` y vacía `patches.instructions` conservando stubs/skip/patch_cop0/patch_cache.
 - Rama `wiiu/port-20261218` subida al fork con `git -c credential.helper= -c credential.helper='!gh auth git-credential' push -u origin wiiu/port-20261218` (`push_rc=0`); el push normal falló por falta de helper HTTPS.
-- Imagen PAL sigue descargándose: `N-asGdiPCFao.IE4fKJ7Y.7z.part` 3.124.248.576 bytes a 20:55; `7z l` aún falla.
+- Imagen PAL sigue descargándose: `N-asGdiPCFao.IE4fKJ7Y.7z.part` 3.376.660.480 bytes a 21:00; `7z l` aún falla.
 - Fase 3 cerrada: Aroma `.wuhb`; Fase 5 cerrada; IP de consola pendiente por decisión del usuario.
 
 ## Siguiente paso
 
-1. Cuando termine la imagen PAL, ejecutar `python3 tools/iso_extract.py <iso> disc --layout`, validar los 16 archivos/`SCES_531.33`/`layer1 1902112`, generar `port/gow.toml` con `ps2_analyzer` y ejecutar el mapa propio (`--j-mode all`) contra el ELF real, comparando con las 6.482 funciones de referencia.
-2. Borrar `port/output` y ejecutar `tools/bin/ps2_recomp port/gow.toml > port/recomp.log` tras vaciar `patches.instructions`, revisar `skip`/`patch_cop0`/`patch_cache`; todo hueco → dirección y parar.
+1. Cuando termine la imagen PAL, ejecutar `python3 tools/iso_extract.py <iso> disc --layout`, validar los 16 archivos/`SCES_531.33`/`layer1 1902112`; `tools/bin/ps2_analyzer disc/SCES_531.33 port/gow.toml`, `python3 tools/prepare_gow_toml.py port/gow.toml` y `python3 tools/build_function_map.py disc/SCES_531.33 port/output port/functions.csv`, comparando con las 6.482 funciones de referencia.
+2. Revisar `skip`/`patch_cop0`/`patch_cache`, borrar `port/output` y ejecutar `tools/bin/ps2_recomp port/gow.toml > port/recomp.log`; todo hueco → dirección y parar.
 3. Cuando el usuario pase la IP: `cafe-debug --console <IP> info` y cerrar los spikes 1, 2 y 4 en un ciclo de hardware.
 
 ## Estado de bloqueos
