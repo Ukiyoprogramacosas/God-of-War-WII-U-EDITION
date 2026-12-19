@@ -8,14 +8,14 @@ Este archivo se actualiza al final de cada paso y se commitea en cada paso. Si l
 - `ps2_analyzer` compilado con `nlohmann_json` v3.11.3 vendorizado en `/tmp/opencode/nlohmann-json-src`; instalado en `tools/bin/ps2_analyzer` (13,8 MB, ignorado), uso `ps2_analyzer <elf> <toml> [symbol_db]`.
 - Extractor propio `tools/iso_extract.py` escrito y probado con ISO sintético: 1 archivo, `.disc_layout` y `.disc_meta` (3 sectores, 6156 bytes) correctos.
 - Licencia GPL-3.0 añadida (`LICENSE`) y `README.md` actualizado.
-- Plan corregido: 6.482 funciones es la expectativa documentada del pipeline PAL (`docs/build-and-run.md`), no solo USA; copias raíz/docs sincronizadas.
-- Imagen PAL sigue descargándose: `N-asGdiPCFao.IE4fKJ7Y.7z.part` 2.423.701.504 bytes a 20:48; `7z l` aún falla.
+- Plan corregido y sección 7.1 añadida con el pipeline PAL de fase 6 (analyzer → editar TOML → mapa propio → `ps2_recomp`); copias raíz/docs sincronizadas.
+- Imagen PAL sigue descargándose: `N-asGdiPCFao.IE4fKJ7Y.7z.part` 2.633.351.168 bytes a 20:50; `7z l` aún falla.
 - Fase 3 cerrada: Aroma `.wuhb`; Fase 5 cerrada; IP de consola pendiente por decisión del usuario.
 
 ## Siguiente paso
 
-1. Cuando termine la imagen PAL, ejecutar `python3 tools/iso_extract.py <iso> disc --layout` y validar los 16 archivos, `SCES_531.33` y `layer1 1902112`.
-2. Con `SCES_531.33` extraído, generar `port/gow.toml` para fase 6.
+1. Escribir `tools/build_function_map.py` propio según la sección 7.1 mientras termina la descarga.
+2. Cuando termine la imagen PAL, ejecutar `python3 tools/iso_extract.py <iso> disc --layout`, validar los 16 archivos/`SCES_531.33`/`layer1 1902112`, generar `port/gow.toml` con `ps2_analyzer` y ejecutar fase 6.
 3. Cuando el usuario pase la IP: `cafe-debug --console <IP> info` y cerrar los spikes 1, 2 y 4 en un ciclo de hardware.
 
 ## Estado de bloqueos

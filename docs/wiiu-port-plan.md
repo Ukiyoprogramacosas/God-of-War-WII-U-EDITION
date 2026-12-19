@@ -10,7 +10,7 @@ Fecha de cierre del plan: 2026-12-18. Documento de fase 0. No produce código.
 
 **Definición de hecho.** El artefacto arranca desde Homebrew Launcher (Aroma), llega al menú, carga el slot 1 y responde al pad. Nada más bloquea. La única evidencia válida es la consola física.
 
-**Region objetivo.** PAL, `SCES-53133`, `SCES_531.33`. `docs/README.md` de la referencia describe PAL como meta original; `docs/status.md` registra un cambio posterior a USA con la pila de parches de KIexster, que no se aplica aquí. No se mezclan discos, ELF ni assets de otras regiones. La imagen PAL del usuario está en `/home/kat/Downloads/` como `N-asGdiPCFao.IE4fKJ7Y.7z.part` (379.011.072 bytes a 2026-12-18 10:48:44 -0400); `7z l` devuelve `Cannot open the file as archive`, así que la extracción está bloqueada hasta que termine la descarga.
+**Region objetivo.** PAL, `SCES-53133`, `SCES_531.33`. `docs/README.md` de la referencia describe PAL como meta original; `docs/status.md` registra un cambio posterior a USA con la pila de parches de KIexster, que no se aplica aquí. No se mezclan discos, ELF ni assets de otras regiones. La imagen PAL del usuario está en `/home/kat/Downloads/` como `N-asGdiPCFao.IE4fKJ7Y.7z.part`; la descarga sigue creciendo (más de 2,4 GB a las 20:48) y `7z l` devuelve `Cannot open the file as archive`, así que la extracción está bloqueada hasta que termine.
 
 **Prohibiciones activas.** Sin Cemu ni ningún emulador (PCSX2, Dolphin, RPCS3, Citron, yuzu, Ryujinx) como banco de pruebas, atajo o evidencia. Sin declarar «funciona» desde capturas o logs de emulador. Sin usar `ref/citron/` ni runners del repo de referencia: `docs/README.md` los menciona, pero quedan prohibidos por el usuario. Sin instrucciones de instalación o configuración de emuladores. El usuario confirma Wii U original con homebrew y agente `cafe-debug` instalado; la evidencia sigue siendo solo esa consola, y sin IP accesible se detiene antes de los spikes.
 
@@ -34,11 +34,12 @@ El estado se indica entre paréntesis en la primera columna. «Presente» = veri
 | `wut` (presente) | Runtime, GX2, AX, coreinit | `/opt/devkitpro/wut/include/coreinit.h` existe | Reinstalar `wiiu-dev` | 8, 9, 10 |
 | `makerom` (ausente) | Empaquetado WUP solo si se elige WUP | `makerom -h` | Si se elige Aroma, no hace falta; si se elige WUP, parar | 11 |
 | CafeGLSL (ausente) | Compilar shaders de función fija GS→GX2 | `cafe-glsl` o versión 0.2.0 de 3Dii U Builder | Instalar 0.2.0; si no hay ruta, parar en fase 8 | 8 |
-| Imagen PAL `SCES-53133` (incompleta) | Fuente del ELF y los assets | `N-asGdiPCFao.IE4fKJ7Y.7z.part` tiene 379.011.072 bytes; `7z l` → `Cannot open the file as archive` | Esperar a que termine la descarga; nunca usar imagen de otra región como sustituto | 6, 7, 10 |
+| Imagen PAL `SCES-53133` (descargando) | Fuente del ELF y los assets | `N-asGdiPCFao.IE4fKJ7Y.7z.part` supera 2,4 GB y crece; `7z l` → `Cannot open the file as archive` | Esperar a que termine la descarga; nunca usar imagen de otra región como sustituto | 6, 7, 10 |
 | Wii U con Aroma (presente, IP pendiente) | Única evidencia válida | El usuario confirma consola original con homebrew y `cafe-debug` instalado; falta `--console ADDR` o `WIIU_CONSOLE` | Pedir la IP al usuario; no usar emulador como sustituto | 0 (spikes), 12 |
 | SD con lector (desconocida) | Despliegue del artefacto y assets | `cafe-debug --console <IP> sd list /vol/external01`; hay `GodModeU.wuhb` en `Downloads/Archives/wiiu/apps/` como herramienta de consola | Ninguna para desplegar; parar en fase 12 | 11, 12 |
 | `cafe-debug-mcp` 0.4.1 (presente) | Logs, crashes y despliegue en hardware | `cafe-debug --help` lista `info`, `crash`, `run`, `sd put`; agente en Aroma, no emulador | `whb/log_udp.h` si el port ya emitiera UDP | 12 |
-| `ps2_recomp` (ausente) | Recompilar el ELF del juego | `ps2_recomp.exe --config port/gow.toml` | Compilar desde `ext/PS2Recomp-kl` | 6 |
+| `ps2_recomp` (presente) | Recompilar el ELF del juego | `tools/bin/ps2_recomp port/gow.toml`; binario GCC 2,3 MB construido desde la rama `runtime` GPL | Recompilar en `/tmp/opencode/build-ps2recomp-kl` | 6 |
+| `ps2_analyzer` (presente) | Generar el TOML inicial del ELF PAL | `tools/bin/ps2_analyzer <elf> <toml>`; binario GCC 13,8 MB, `nlohmann_json` v3.11.3 vendorizado | Recompilar en `/tmp/opencode/build-ps2recomp-kl` | 6 |
 | `tools/vu1/` (ausente en local) | Generar VU0/VU1 a C++ | Confirmado en el repo: `tools/vu1/vu1n_gen.py` | Leer `docs/native-port.md` y `--help` | 7 |
 | `tools/iop/iopn_gen.py` (ausente en local) | Generar IRX a C++ | Confirmado en `docs/native-port.md` | Generador documentado en ese archivo | 7 |
 | `tools/zones.py` (ausente en local) | Prueba de zonas y slot | Confirmado en `docs/build-and-run.md` | `tools/savetest.py` como prueba mínima | 12 |
@@ -142,11 +143,11 @@ Si un spike falla, se reescribe el plan antes de la fase 6. No se empieza a reco
 | Fase | Etapa de la skill | Puerta de salida | Commit |
 |---|---|---|---|
 | 0 — Plan | Puerta 0 + preflight | Documento con 8 secciones y decisiones cerradas | Sin commit; primer commit en fase 4 |
-| 1 — Entorno | S0 Preflight | `DEVKITPRO`, `powerpc-eabi-gcc`, `wut`, `makerom`, CafeGLSL y skill con scripts; falta cualquiera → parar | — |
+| 1 — Entorno | S0 Preflight | `DEVKITPRO`, `powerpc-eabi-gcc`, `wut`, `wuhbtool`, `elf2rpl` y skill con scripts; CafeGLSL se exige antes de fase 8; `makerom` no se requiere con Aroma; falta un requisito de toolchain → parar | — |
 | 2 — GitHub | — | `gh auth status` activo e identidad configurada desde `.login` | — |
 | 3 — Empaquetado | S8 (decisión anticipada) | Usuario elige WUP o Aroma; se escribe en `docs/wiiu-port.md` | — |
-| 4 — Fork | — | `origin` al usuario, `upstream` al original, `ext/PS2Recomp-kl/CMakeLists.txt` existe, rama guardada, licencia confirmada | `docs: add Wii U port plan` |
-| 5 — Recompilador | S0/S4 | Existe `ps2_recomp.exe`; si no, listar `--target help` | `build: compile ps2_recomp` |
+| 4 — Fork | — | `origin` al usuario, `upstream` al original, `ext/PS2Recomp-kl/CMakeLists.txt` existe (tarball `runtime` GPL; el clon por red falló), rama `wiiu/port-20261218`, licencia GPL-3.0 confirmada | `37223d8 docs: initialize Wii U port repository` |
+| 5 — Recompilador | S0/S4 | Existen `tools/bin/ps2_recomp` (GCC) y `tools/bin/ps2_analyzer` (GCC); si faltan, recompilar en `/tmp/opencode/build-ps2recomp-kl` | `e8a7d70 build: compile ps2_recomp with GCC` y `17ce93f build: compile ps2_analyzer with GCC` |
 | 6 — S4 recompilación | S4 | Funciones del ELF PAL sin huecos en el log; la referencia PAL espera 6.482; huecos → listar dirección y parar | `feat: recompile SCES_531.33 to C++` |
 | 7 — S4b VU | S4 | ~500 microprogramas generados; diferencia → reportar | `feat: generate native VU0 and VU1 code` |
 | 8 — S5 GS a GX2 | S5 | Cada modo de mezcla y formato de textura traducido o con respaldo declarado | `feat: add GX2 renderer backend` |
@@ -156,15 +157,28 @@ Si un spike falla, se reescribe el plan antes de la fase 6. No se empieza a reco
 | 12 — S9 hardware | S9 | Arranca, menú, slot 1, pad; fps y estabilidad registrados en `docs/hw-test-log.md` | `test: verify boot, menu and slot 1 on hardware` |
 | 13 — Push | — | `git push -u origin "$BR"` y rama visible en `gh repo view --web` | — |
 
+### 7.1 Operación de fase 6 (PAL `SCES_531.33`)
+
+Pasos propios, sin copiar herramientas sin licencia de `main`:
+
+1. Extraer la imagen PAL con `python3 tools/iso_extract.py <iso> disc --layout`; validar `SCES_531.33` y los 16 archivos del layout documentado.
+2. `tools/bin/ps2_analyzer disc/SCES_531.33 port/gow.toml`; la base de símbolos SCE va embebida.
+3. Editar `port/gow.toml`:
+   - `ghidra_output = "port/functions.csv"`.
+   - Vaciar `patches.instructions`: el analyzer añade 73 parches «Potential self-modifying code» porque `.data` está marcado WAX; son `sw` normales. El de `0x26C808` (puntero pending-batch `0x2A30C8` de 989snd) rompía la carga. No reañadirlos.
+   - Revisar `skip` (6 blobs de kernel en `.data`), dejar `patch_cop0 = true` y `patch_cache = true`.
+4. Generar el mapa propio `port/functions.csv` (herramienta pendiente, `tools/build_function_map.py`): unión de inicios ya conocidos por el recompilador (`port/output`), todos los targets `JAL`, targets `J`, palabras de `.data`/`.rodata` que apuntan a `.text` y direcciones construidas por código (`lui`+`addiu`/`ori` en ≤8 instrucciones), cada una solo si cae en frontera de función (tras `jr $ra` o `j` tail-call y su delay slot, con posible relleno de `nop`); restar runs de ≥3 punteros adyacentes a `.text` que abarquen <4 KB (tablas switch). Fin = siguiente inicio, acotado al fin de `.text`. La referencia PAL documenta 6.482 funciones.
+5. Borrar `port/output`, ejecutar `tools/bin/ps2_recomp port/gow.toml > port/recomp.log` y comprobar 6.482 funciones con 0 errores; todo hueco se lista con su dirección y detiene la fase. Los avisos de saltos indirectos (~2.240) son esperados. En runtime, `[guest-branch:missing-target] target=0x…` identifica una función ausente del mapa.
+
 ## 8. Registro de riesgos, ciclos de hardware y abandono
 
 | Riesgo | Probabilidad | Impacto | Mitigación |
 |---|---|---|---|
-| Host Linux frente a pipeline Windows/MSVC | Alta | Alto | Compilar `ps2_recomp` con GCC; si falla, parar en fase 5 y reportar |
+| Host Linux frente a pipeline Windows/MSVC | Alta | Alto | Resuelto: `ps2_recomp` y `ps2_analyzer` compilados con GCC y disponibles en `tools/bin/`; no se requiere MSVC |
 | `main` sin licencia | Alta | Alto | No copiar código de `main`; pedir permiso antes del fork; usar solo `runtime` GPL-3.0 |
 | Consola sin IP accesible | Media | Total | Pedir IP y verificar con `cafe-debug --console <IP> info`; ningún emulador como sustituto |
 | Imagen PAL incompleta en Descargas | Alta | Alto | Esperar a que termine `N-asGdiPCFao.IE4fKJ7Y.7z.part`; no sustituir por imagen USA ni por otra región |
-| Pila de parches USA no aplicable a PAL | Alta | Medio | Generar TOML PAL propio; no importar `ext/PS2Recomp-kl` sin verificar cada parche |
+| Pila de parches USA no aplicable a PAL | Alta | Medio | Generar TOML y CSV PAL propios; no asumir válidos los 68 parches de KIexster de USA, verificar cada uno contra PAL |
 | CafeGLSL ausente | Alta | Alto | Instalar 0.2.0 en fase 1; si no, parar en fase 8 |
 | Makerom ausente si se cambiara a WUP | Baja | Medio | Descartado en fase 3; si el usuario cambia, instalar makerom y documentar |
 | Paquete `.wuhb` mal ubicado o `.rpx` suelto | Media | Medio | `wuhbtool` + `dist/gowu/wiiu/apps/gowu/gowu.wuhb`; validar árbol |
@@ -181,4 +195,4 @@ Si un spike falla, se reescribe el plan antes de la fase 6. No se empieza a reco
 
 **Criterios de abandono:** no hay consola accesible al llegar a fase 11; la Puerta 0 de la skill no pasa con números; un spike falla dos veces; tres ciclos consecutivos sin llegar al menú; el único camino viable es GS por software; el conflicto de licencia de `main` impide escribir código nuevo sin infringir la regla; aparece una lectura de ISO en runtime que no se puede eliminar.
 
-**Estado del plan:** cerrado en cuanto a decisiones de sección 5, con objetivo PAL `SCES-53133` y empaquetado Aroma `.wuhb`. Abierto en tres puntos que no se pueden cerrar aquí: IP de la consola, descarga completa de la imagen PAL y mediciones de Puerta 0.
+**Estado del plan:** cerrado en cuanto a decisiones de sección 5, con objetivo PAL `SCES-53133` y empaquetado Aroma `.wuhb`; fases 2, 3 y 5 cerradas. Abierto: IP de la consola, descarga completa de la imagen PAL, CafeGLSL para fase 8 y mediciones de hardware de Puerta 0.

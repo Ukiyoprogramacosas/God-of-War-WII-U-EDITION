@@ -236,3 +236,14 @@ Decisión: commit `docs: correct PAL function-count reference`. Siguiente: inspe
 - Imagen PAL: 2.423.701.504 bytes a las 20:48:26; sigue creciendo.
 
 Decisión: commit `build: compile ps2_analyzer with GCC`. Siguiente: actualizar el plan con los requisitos PAL de fase 6 y preparar un generador propio de `port/functions.csv`.
+
+## 2026-12-18 20:50 — Plan actualizado con operación PAL de fase 6
+
+- Matriz: `ps2_recomp` y `ps2_analyzer` pasan a presentes con sus binarios GCC; imagen PAL pasa a «descargando» (>2,4 GB, no 379 MB).
+- Tabla de fases: fase 1 ajustada a Aroma (sin `makerom`; CafeGLSL exigido antes de fase 8); fase 4/5 reflejan el tarball GPL, la rama local y los commits reales `37223d8`, `e8a7d70`, `17ce93f`.
+- Nueva sección 7.1 con el pipeline PAL: analyzer → editar `port/gow.toml` (vaciar 73 parches falsos de `patches.instructions`, conservar `patch_cop0`/`patch_cache`, `ghidra_output = "port/functions.csv"`) → mapa propio de funciones → `ps2_recomp` y expectativa de 6.482 funciones/0 errores.
+- Riesgo de parches USA reformulado: no asumir válidos los 68 parches de KIexster; verificar cada uno en PAL.
+- Estado del plan actualizado: fases 2, 3 y 5 cerradas; abiertos IP, descarga PAL, CafeGLSL y mediciones de hardware.
+- Imagen PAL: 2.633.351.168 bytes a las 20:50:20; sigue creciendo. `cp wiiu-port-plan.md docs/wiiu-port-plan.md` y `diff -q` sin salida.
+
+Decisión: commit `docs: record PAL recompilation pipeline prep`. Siguiente: escribir `tools/build_function_map.py` propio mientras termina la descarga.
