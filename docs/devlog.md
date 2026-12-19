@@ -290,3 +290,10 @@ Decisión: commit `feat: add PAL TOML preparer`. Siguiente: esperar la imagen PA
 - Imagen PAL: 3.567.861.760 bytes a las 21:01:45; sigue creciendo.
 
 Decisión: commit `docs: record synthetic phase 6 smoke test`. Siguiente: esperar la imagen PAL y repetir la cadena con `SCES_531.33`.
+
+## 2026-12-18 21:11 — Salida del recompilador ignorada
+
+- `.gitignore` añade `port/output/` y `port/*.log`, alineado con la referencia: el C++ generado por `ps2_recomp` y los logs se regeneran y no se versionan; sí se versionan `port/gow.toml` y `port/functions.csv`.
+- Imagen PAL: 4.812.619.776 bytes a las 21:10:50; sigue creciendo, el `.7z` final sigue en 0 bytes.
+
+Decisión: commit `chore: ignore generated recompile output`. Siguiente: esperar la imagen PAL y ejecutar la extracción/fase 6.

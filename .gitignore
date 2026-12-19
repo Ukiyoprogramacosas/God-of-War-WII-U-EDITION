@@ -19,6 +19,8 @@ iso-*/
 ext/
 out/
 build/
+port/output/
+port/*.log
 
 # Herramientas compiladas en local.
 tools/bin/
