@@ -280,3 +280,13 @@ Decisión: commit `docs: record initial branch push`. Siguiente: mantener la ram
 - Imagen PAL: 3.376.660.480 bytes a las 21:00:11; sigue creciendo.
 
 Decisión: commit `feat: add PAL TOML preparer`. Siguiente: esperar la imagen PAL y ejecutar la cadena completa de fase 6 sobre el ELF real.
+
+## 2026-12-18 21:02 — Smoke test sintético de la cadena de fase 6
+
+- `tools/bin/ps2_analyzer /tmp/opencode/test-mips.elf /tmp/opencode/test-analyzer.toml` → `rc=0`; extrajo 5 funciones, 4 secciones, 0 símbolos, 0 patches y generó TOML con `[general]`, `stubs`, `entry_points`, `skip`, `[performance]`.
+- `python3 tools/prepare_gow_toml.py /tmp/opencode/test-analyzer.toml --functions /tmp/opencode/test-map.csv` → `patches.instructions cleared: 0 entries` (el TOML sintético no tenía `[patches]`).
+- `tools/bin/ps2_recomp /tmp/opencode/test-analyzer.toml` → `rc=0`, `Loaded 4 functions from Ghidra map`, `Functions processed: 4, recompiled: 4, stubs: 0, skipped: 0, decode failures: 0`, `Warnings: 0, errors: 0`; escribió 4 `.cpp`, `register_functions.cpp`, `ps2_recompiled_functions.h` y `ps2_recompiled_stubs.h` en `/tmp/opencode/output/`.
+- Prueba solo sintética en `/tmp/opencode`; no toca `port/` ni datos del juego.
+- Imagen PAL: 3.567.861.760 bytes a las 21:01:45; sigue creciendo.
+
+Decisión: commit `docs: record synthetic phase 6 smoke test`. Siguiente: esperar la imagen PAL y repetir la cadena con `SCES_531.33`.
