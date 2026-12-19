@@ -7,7 +7,8 @@ Este archivo se actualiza al final de cada paso y se commitea en cada paso. Si l
 - Runtime GPL de referencia (`runtime` branch) extraído a `ext/PS2Recomp-kl/` (ignorado) y recompilador patcheado compilado: `tools/bin/ps2_recomp` (2,3 MB, ignorado).
 - Extractor propio `tools/iso_extract.py` escrito y probado con ISO sintético: 1 archivo, `.disc_layout` y `.disc_meta` (3 sectores, 6156 bytes) correctos.
 - Licencia GPL-3.0 añadida (`LICENSE`) y `README.md` actualizado.
-- Imagen PAL sigue incompleta: `N-asGdiPCFao.IE4fKJ7Y.7z.part` 1.912.127.488 bytes, estancada desde 16:41; `7z l` falla.
+- Plan corregido: 6.482 funciones es la expectativa documentada del pipeline PAL (`docs/build-and-run.md`), no solo USA; copias raíz/docs sincronizadas.
+- Imagen PAL sigue descargándose: `N-asGdiPCFao.IE4fKJ7Y.7z.part` 2.147.467.264 bytes a 20:44; `7z l` aún falla.
 - Fase 3 cerrada: Aroma `.wuhb`; Fase 5 cerrada; IP de consola pendiente por decisión del usuario.
 
 ## Siguiente paso

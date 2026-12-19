@@ -216,3 +216,11 @@ layout: 1 files, 3 metadata sectors, layer1=0
 Añadido `LICENSE` GPL-3.0 y actualizado `README.md` con la licencia del proyecto y la procedencia del runtime. No se copió código de `tools/iso_extract.py` de `main`; el extractor se implementó desde la especificación de `docs/disc.md`.
 
 Decisión: commit `feat: add offline ISO extractor and GPL-3.0 license`. Siguiente: esperar la imagen PAL completa para extraer el ELF y generar `port/gow.toml`; la IP de consola sigue pendiente por decisión del usuario.
+
+## 2026-12-18 20:44 — Corrección: 6.482 es referencia PAL
+
+Hallazgo al leer `/tmp/opencode/refdocs/build-and-run.md`: el pipeline descrito usa `SCES_531.33` (PAL), `ps2_analyzer disc/SCES_531.33 port/gow.toml` y espera 6.482 funciones con 0 errores. La cifra no es solo de USA. Corregidos `wiiu-port-plan.md` y `docs/wiiu-port-plan.md`: se elimina «estimación USA»; los 68 parches de KIexster siguen marcados como pila USA no verificada. Sincronizado con `cp wiiu-port-plan.md docs/wiiu-port-plan.md`.
+
+Imagen PAL: `N-asGdiPCFao.IE4fKJ7Y.7z.part` iba por 2.147.467.264 bytes a las 20:44:13; sigue creciendo. El `.7z` final sigue en 0 bytes.
+
+Decisión: commit `docs: correct PAL function-count reference`. Siguiente: inspeccionar la interfaz de `ps2_analyzer` y preparar la fase 6 mientras termina la descarga.
