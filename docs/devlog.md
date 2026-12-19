@@ -166,3 +166,17 @@ Failed to initialize recompiler
 Esto confirma que el binario arranca y usa `toml11`; la fase 6 necesita un `port/gow.toml` PAL real. El pipeline Windows/MSVC del plan se sustituye por GCC 14 en Linux según el plan B ya documentado.
 
 Decisión: cerrar fase 5 con commit `build: compile ps2_recomp with GCC`. Quedan pendientes la IP de la consola, la imagen PAL completa y la decisión de empaquetado.
+
+## 2026-12-18 11:20 — Skill `wiiu-recomp` actualizada con las reglas del usuario
+
+Archivo editado: `/home/kat/.config/opencode/skills/wiiu-recomp/SKILL.md`.
+
+Cambios realizados:
+- Añadida sección «Reglas de trabajo del usuario (obligatorias; prevalecen sobre el resto)»: paso a paso, commit por paso, Conventional Commits sin `Co-Authored-By`, `docs/devlog.md` con fecha/comando/salida/decisión/siguiente, `PROGRESO.md` con último y siguiente paso, README detallado desde el inicio, y escritura de `PROGRESO.md` antes de agotar tokens/contexto.
+- Prohibidos emuladores en toda la skill (Cemu, PCSX2, Dolphin, RPCS3, Citron, yuzu, Ryujinx); eliminadas las menciones a Cemu como filtro previo en S9 y en el Bloque de hardware. Evidencia única: consola real con Aroma y `cafe-debug`.
+- Empaquetado abierto a decisión de fase 3: `.wuhb` para Aroma o WUP instalable con `makerom`; sin decisión explícita no se empaqueta. Actualizados S8, Bloque de empaquetado, estructura de salida, Puerta dura de salida, Prohibiciones, Precedencia y Salida.
+- Protección de datos: nunca commitear ISO, ELF del juego, assets, `otp.bin`, `boss_keys.bin`, `idbe_keys.bin`, `ext/`, `out/` ni secretos.
+
+Verificación: `grep -n -i "cemu\|WUP\|emulador"` sobre la skill confirma que las menciones a Cemu quedaron solo en la lista de prohibidos y que WUP/.wuhb aparecen como opciones según decisión del usuario.
+
+Decisión: registrar el cambio en el devlog y commitearlo. El siguiente paso sigue siendo pedir IP de consola y decisión de empaquetado.
