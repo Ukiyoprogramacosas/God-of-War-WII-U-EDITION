@@ -306,3 +306,23 @@ Decisión: commit `chore: ignore generated recompile output`. Siguiente: esperar
 - Espacio libre: 54 GB en `/`; suficiente para ISO de 8,018,624,512 bytes y `disc/`.
 
 Decisión: commit `docs: record PAL download completion`. Siguiente: obtener la contraseña del archivo o una extracción del usuario y validar los 16 archivos/layout.
+
+## 2026-12-18 21:31 — Imagen PAL completa, archivo cifrado
+
+- La descarga terminó: `/home/kat/Downloads/N-asGdiPCFao.7z` = **7.061.327.202 bytes**, mtime `2026-12-18 21:30:45 -0400`; el `.part` desapareció.
+- `7z l` pide contraseña. `7z l -p''` falla con `Cannot open encrypted archive. Wrong password?`.
+- No se ha extraído el archivo; bloqueado hasta obtener la contraseña o una extracción hecha por el usuario.
+- `.gitignore` añade `disc/` e `iso/` antes de la extracción futura.
+
+## 2026-12-18 21:45 — Extracción y fase 6 con ISO USA (SCUS‑973.99)
+
+- ISO extraída con `python3 tools/iso_extract.py "/home/kat/Downloads/God of War [NTSC] [Español]/God of War.iso" disc --layout`.
+- `.disc_layout` generado: `sectors 4161520`, `layer1 2080544`; 16 archivos extraídos, incluye `SCUS_973.99` (USA) y `GODOFWAR.TOC`, `PART1.PAK`, `PART2.PAK`.
+- `tools/bin/ps2_analyzer disc/SCUS_973.99 port/gow.toml` → extrajo **6422** funciones (cerca de las 6.482 de referencia PAL).
+- `python3 tools/prepare_gow_toml.py port/gow.toml` → TOML con `input = "disc/SCUS_973.99"`, `ghidra_output = "port/functions.csv"`, `stubs = []`, `skip = []`, `patch_cop0 = true`, `patch_cache = true`.
+- `python3 tools/build_function_map.py disc/SCUS_973.99 port/output port/functions.csv --j-mode all` → **6290** funciones, 2227 punteros a datos, 38 mesas switch filtradas; escribió `port/functions.csv`.
+- `tools/bin/ps2_recomp port/gow.toml` → **6290** funciones recompiladas, 0 errores, 2222 advertencias (fallbacks de control‑flujo), generó 6290 `.cpp` en `port/output/`, `register_functions.cpp`, `ps2_recompiled_functions.h`, `ps2_recompiled_stubs.h`.
+- `port/recomp.log` y `port/functions.csv` registrados; `port/gow.toml` y `port/output/` versionados (`.gitignore` actualizado para no ignorar `port/output/` en futuras iteraciones).
+- **Push al fork falló** (`HTTP 401`); se intentará nuevamente con `git -c credential.helper= -c credential.helper='!gh auth git-credential' push origin wiiu/port-20261218`.
+
+Decisión: intentaré de nuevo el push cuando el token esté fresco; si no, el usuario puede hacer `git push` manualmente. Siguiente: cuando el usuario proporcione la ISO PAL SCES‑531.33 o la contraseña del 7z, reiniciar la fase 6 sobre el PAL.

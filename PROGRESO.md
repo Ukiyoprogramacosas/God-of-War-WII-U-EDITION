@@ -13,9 +13,17 @@ Este archivo se actualiza al final de cada paso y se commitea en cada paso. Si l
 - `tools/prepare_gow_toml.py` escrito y probado: fija `ghidra_output` y vacía `patches.instructions` conservando stubs/skip/patch_cop0/patch_cache.
 - Cadena sintética `ps2_analyzer` → `prepare_gow_toml.py` → `ps2_recomp` validada en `/tmp/opencode`: 4 funciones cargadas del CSV, 4 recompiladas, 0 errores; 4 `.cpp` generados.
 - Rama `wiiu/port-20261218` subida al fork con `git -c credential.helper= -c credential.helper='!gh auth git-credential' push -u origin wiiu/port-20261218` (`push_rc=0`); el push normal falló por falta de helper HTTPS.
-- `.gitignore` añade `port/output/`, `port/*.log`, `disc/` e `iso/` (código generado/logs/discos no versionados; `port/gow.toml` y `port/functions.csv` sí).
-- Imagen PAL completa: `/home/kat/Downloads/N-asGdiPCFao.7z` = 7.061.327.202 bytes a 21:30; **requiere contraseña**. `7z l` la pide y `-p''` falla con `Cannot open encrypted archive. Wrong password?`.
+- `.gitignore` actualizado: se quitó `port/output/` para permitir versionar el código generado por `ps2_recomp`; se mantienen `disc/` e `iso/` como ignored.
+- Imagen PAL completa: `/home/kat/Downloads/N-asGdiPCFao.7z` = 7.061.327.202 bytes a 21:30; **contraseña requerida**; `7z l -p''` falla con `Cannot open encrypted archive. Wrong password?`.
 - No se ha extraído el archivo; bloqueado hasta obtener la contraseña o una extracción hecha por el usuario.
+- Fase 6 completada con ISO USA (SCUS‑973.99):
+  * `ps2_analyzer` → 6422 funciones extraídas.
+  * `prepare_gow_toml.py` → TOML configuración.
+  * `build_function_map.py` → 6290 funciones en `port/functions.csv`.
+  * `ps2_recomp` → 6290 funciones recompilaron a C++ en `port/output/` (0 errores, 2222 advertencias).
+  * Archivos versionados: `port/gow.toml`, `port/functions.csv`, `port/recomp.log`, `port/output/func_*.cpp`, `ps2_recompiled_functions.h`, `ps2_recompiled_stubs.h`, `register_functions.cpp`.
+- **Push al fork falló** (`HTTP 401`); pendiente de reintentar con helper `gh` o push manual.
+- Siguiente: cuando el usuario facilite la ISO PAL SCES‑531.33 o la contraseña del 7z, reiniciar la fase 6 sobre el PAL y validar las 6.482 funciones de referencia.
 - Fase 3 cerrada: Aroma `.wuhb`; Fase 5 cerrada; IP de consola pendiente por decisión del usuario.
 
 ## Siguiente paso
