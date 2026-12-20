@@ -19,7 +19,7 @@ patch_syscalls = false
 patch_cop0 = true
 patch_cache = true
 
-stubs = []
+stubs = ["sceCdRead", "sceSifInit"]
 
 skip = []
 

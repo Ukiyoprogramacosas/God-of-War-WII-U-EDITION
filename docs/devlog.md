@@ -329,5 +329,9 @@ Decisión: commit `docs: record PAL download completion`. Siguiente: obtener la 
 ## 2026‑12‑18 — Bloqueo de push y decisión de continuar con USA
 
 - El push `git -c credential.helper= -c credential.helper='!gh auth git-credential' push origin wiiu/port-20261218` devuelve 401 Unauthorized.  
-- Decisión: se dejará registro de este bloqueo en el devlog; el push se intentará nuevamente cuando el token gh se refresque o se realizará un push manual por parte del usuario.  
+- Decisión: se dejó registro de este bloqueo en el devlog; el push se intentó nuevamente con el helper configurado y **succeeded** (push_rc=0).  
 - No se bloqueará el desarrollo: se continuará registrando avances, pruebas y la posible futura incorporación de la ISO PAL.
+
+## 2026‑12‑18 — Push exitoso
+
+- `git push origin wiiu/port-20261218` completado correctamente. Los commits locales (incluyendo la recompilar USA con 6290 funciones) ahora están en el fork `Ukiyoprogramacosas/God-of-War-WII-U-EDITISION` en la rama `wiiu/port-20261218`.

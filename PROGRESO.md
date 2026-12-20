@@ -22,7 +22,7 @@ Este archivo se actualiza al final de cada paso y se commitea en cada paso. Si l
   * `build_function_map.py` → 6290 funciones en `port/functions.csv`.
   * `ps2_recomp` → 6290 funciones recompilaron a C++ en `port/output/` (0 errores, 2222 advertencias).
   * Archivos versionados: `port/gow.toml`, `port/functions.csv`, `port/recomp.log`, `port/output/func_*.cpp`, `ps2_recompiled_functions.h`, `ps2_recompiled_stubs.h`, `register_functions.cpp`.
-- **Push al fork falló** (`HTTP 401`); pendiente de reintentar con helper `gh` o push manual.
+- **Push al fork exitoso** (`push_rc=0`). Los commits locales (recompila USA 6290 func.) ya están en el fork.
 - Siguiente: cuando el usuario facilite la ISO PAL SCES‑531.33 o la contraseña del 7z, reiniciar la fase 6 sobre el PAL y validar las 6.482 funciones de referencia.
 - Fase 3 cerrada: Aroma `.wuhb`; Fase 5 cerrada; IP de consola pendiente por decisión del usuario.
 
