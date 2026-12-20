@@ -323,6 +323,11 @@ Decisión: commit `docs: record PAL download completion`. Siguiente: obtener la 
 - `python3 tools/build_function_map.py disc/SCUS_973.99 port/output port/functions.csv --j-mode all` → **6290** funciones, 2227 punteros a datos, 38 mesas switch filtradas; escribió `port/functions.csv`.
 - `tools/bin/ps2_recomp port/gow.toml` → **6290** funciones recompiladas, 0 errores, 2222 advertencias (fallbacks de control‑flujo), generó 6290 `.cpp` en `port/output/`, `register_functions.cpp`, `ps2_recompiled_functions.h`, `ps2_recompiled_stubs.h`.
 - `port/recomp.log` y `port/functions.csv` registrados; `port/gow.toml` y `port/output/` versionados (`.gitignore` actualizado para no ignorar `port/output/` en futuras iteraciones).
-- **Push al fork falló** (`HTTP 401`); se intentará nuevamente con `git -c credential.helper= -c credential.helper='!gh auth git-credential' push origin wiiu/port-20261218`.
+- **Push al fork falló** (`HTTP 401`); el helper `gh` necesita token fresco. Se documenta aquí que el push quedará pendiente hasta que el token sea válido o se ejecute `git push` manualmente.
+- Siguiente: la ISO PAL SCES‑531.33 no está disponible; el trabajo continuará con la ISO USA hasta que el usuario decida proporcionar la PAL o re‑evaluar el alcance. Cuando la ISO PAL llegue, se reiniciará la fase 6 sobre `SCES_531.33` con el objetivo de 6482 funciones.
 
-Decisión: intentaré de nuevo el push cuando el token esté fresco; si no, el usuario puede hacer `git push` manualmente. Siguiente: cuando el usuario proporcione la ISO PAL SCES‑531.33 o la contraseña del 7z, reiniciar la fase 6 sobre el PAL.
+## 2026‑12‑18 — Bloqueo de push y decisión de continuar con USA
+
+- El push `git -c credential.helper= -c credential.helper='!gh auth git-credential' push origin wiiu/port-20261218` devuelve 401 Unauthorized.  
+- Decisión: se dejará registro de este bloqueo en el devlog; el push se intentará nuevamente cuando el token gh se refresque o se realizará un push manual por parte del usuario.  
+- No se bloqueará el desarrollo: se continuará registrando avances, pruebas y la posible futura incorporación de la ISO PAL.
