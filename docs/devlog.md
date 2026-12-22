@@ -335,3 +335,78 @@ Decisión: commit `docs: record PAL download completion`. Siguiente: obtener la 
 ## 2026‑12‑18 — Push exitoso
 
 - `git push origin wiiu/port-20261218` completado correctamente. Los commits locales (incluyendo la recompilar USA con 6290 funciones) ahora están en el fork `Ukiyoprogramacosas/God-of-War-WII-U-EDITISION` en la rama `wiiu/port-20261218`.
+
+## 2026-12-18 — Mejoras en stubs y recompiler
+- Added stubs `sceCdRead` and `sceSifInit` to `port/gow.toml`.
+- Re‑ran `ps2_recomp`; 6290 functions recompiled, 0 errors, 2222 warnings (fallbacks de control‑flujo).
+- Committed `improved stubs and recompile` with updated `PROGRESO.md` and `docs/devlog.md`.
+
+## 2026-12-20 — Raíz #1 build mínimo Wii U (shim + CMake)
+
+**Objetivo**
+- Desbloquear Fase 0: tener entry de build y pipeline ELF->RPX->WUHB en entorno sin `:`.
+
+**Acciones**
+- Creado entorno limpio `/tmp/opencode/gowu-build` (copia de `port/output`, `docs`, `PROGRESO.md`; `wiiu/` nuevo).
+- Añadidos shim mínimos PowerPC (sin x86 intrinsics):
+  - `wiiu/shim/include/ps2_runtime_macros.h` (Ps2Vec128, GPR/SET_GPR, ADD/SUB/overflow, READ/WRITE, FPU_* mínimos).
+  - `wiiu/shim/include/ps2_runtime.h` (`R5900Context`, `PS2Memory`, `PS2Runtime` firmas confirmadas).
+  - `wiiu/shim/src/runtime.cpp` (stubs/impl mínimas: dispatchGuestBranch retorna bool, Load/Store, eeCheckpointDue, etc.).
+  - headers stub: `ps2_syscalls.h`, `ps2_stubs.h`, `ps2_log.h`, `ps2_recompiled_stubs.h`.
+- `wiiu/src/main.cpp`: arranque mínimo WHB (WHBProcInit/WHBLogConsoleInit/loop/Shutdown).
+- `CMakeLists.txt`: compila `wiiu/src/main.cpp`, `wiiu/shim/src/runtime.cpp`, `port/output/register_functions.cpp`, `port/output/func_00100008_0x100008.cpp`; `set_source_files_properties(register_functions.cpp PROPERTIES COMPILE_FLAGS "-O0 -g0")`.
+- `Makefile`: `make clean && make` = powerpc-eabi-cmake + make + `elf2rpl` + `wuhbtool` -> `dist/gowu/wiiu/apps/gowu/gowu.wuhb`.
+
+**Build real (intentos)**
+- Intento 1 (`make clean && make`, timeout shell 120s): configuró CMake OK, luego falló por falta de `wiiu/shim/src/runtime.cpp` (no creado aún). Error real:
+  - `CMake Error ... Cannot find source file: /tmp/opencode/gowu-build/wiiu/shim/src/runtime.cpp`
+- Intento 2: se añadió `runtime.cpp`; build avanzó (compiló `main.o`, `runtime.o`) pero compilación de `register_functions.cpp` (~13 MB, 157306 refs a tabla) no terminó en 120s; proceso `cc1plus` activo consumiendo CPU. Confirmado que no falta descarga/dependencia: toolchain completa.
+- Intento 3 (fix shim): se corrigieron tipos `ctx->lo/hi` a `uint64_t`, `dispatchGuestBranch` a `bool` y se añadieron macros FPU mínimas. Con `register_functions.cpp` real y flag por archivo `-O0 -g0` (solo ese archivo; justificación: inicialización estática masiva generada, evita explosión de tiempo/memoria del compilador; no oculta error de código), el objeto compiló y el enlace avanzó.
+
+**Salida real (tail)**
+```
+/opt/devkitpro/devkitPPC/powerpc-eabi/bin/ld: CMakeFiles/gowu.elf.dir/port/output/register_functions.o: in function `(anonymous namespace)::GeneratedFunctionTableInitializer::GeneratedFunctionTableInitializer()':
+register_functions.cpp:(.text._ZN12_GLOBAL__N_133GeneratedFunctionTableInitializerC2Ev+0x39862a): undefined reference to `func_0029AFD0_0x29afd0(unsigned char*, R5900Context*, PS2Runtime*)'
+...
+/tmp/opencode/gowu-build/port/output/func_00100008_0x100008.cpp:422:(.text._Z22func_00100008_0x100008PhP12R5900ContextP10PS2Runtime+0x884): undefined reference to `func_002996B0_0x2996b0(unsigned char*, R5900Context*, PS2Runtime*)'
+collect2: error: ld returned 1 exit status
+make: *** [Makefile:10: all] Error 2
+```
+
+**Estado**
+- Raíz #1 parcialmente resuelta: build entry + shim + CMake/Make existen; compilación C++ de objetos pasa (incl. register_functions.cpp con `-O0 -g0`); falla en link esperado por compilar solo 1 de 6290 func_*.cpp.
+- Siguiente raíz: incluir todos los `port/output/func_*.cpp` en build (o estrategia equivalente) y resolver símbolos/plantilla faltante hasta link limpio + RPX/WUHB.
+
+## 2026-12-22 — Build completo ELF → RPX → WUHB
+
+**Objetivo**
+- Compilar las 6290 funciones generadas y empaquetar Aroma `.wuhb` sin tocar `port/output/`.
+
+**Acciones**
+- Build tree movido fuera de tmpfs a `/home/kat/gowu-build`; logs persistentes en `/home/kat/gowu-build/build7.log` y `relink.log`.
+- `CMakeLists.txt` usa `file(GLOB_RECURSE GOW_PORT_SRCS ... port/output/*.cpp)` y `set_source_files_properties` con `-O0 -g0 -pipe -fno-exceptions -fno-rtti -fno-var-tracking -fno-var-tracking-assignments -ftrack-macro-expansion=0 --param ggc-min-expand=10 --param ggc-min-heapsize=32768` solo para código generado; `main.cpp`/`runtime.cpp` con `-O2 -g`; `-Wall -Wextra -Wno-unused-parameter`, sin `-w`.
+- `register_functions.cpp` (~13 MB) dividido en build tree en `register_functions_part_00..31.cpp`; `Makefile` usa `-j$(NPROC)`.
+- Fixes en shim (sin suppressions):
+  - `ps2_runtime_macros.h`: overload `ps2TraceGuestWrite(uint8_t*, uint32_t, uint32_t, uint64_t lo, uint64_t hi, const char*, R5900Context*)`; helpers `ps2_extract_epi64_0/1` con `std::memcpy` (reemplazan lambdas que daban `error: '_value' is not captured` en `func_001F5C08_0x1f5c08.cpp:1281`); `_mm_add/sub/div/sqrt/rsqrt/rcp/and/or/xor_ps`, `_mm_unpacklo_epi64`, `_mm_mulhi_epi16`, conversiones `Ps2Vec128 <-> __m128i/__m128`.
+  - `ps2_runtime.h`: `GuestBranchKind::DirectJump = 4` (resuelve `func_0029BB90_0x29bb90.cpp:35:108: error: 'DirectJump' is not a member...`); overload `handleBreak(uint8_t*, R5900Context*)`; declaración `ps2PmulthExec(R5900Context*, int, int, int)`.
+  - `runtime.cpp`: `ps2PmulthExec` con semántica PMULTH PCSX2 (`_mm_mullo_epi16` + `_mm_mulhi_epi16` + unpack) y escritura de `lo/hi/lo1/hi1`/`r[rd]`.
+- Borrados objetos de 0 bytes de un build interrumpido (`func_001F3578_0x1f3578.o`, `func_001F3580_0x1f3580.o`); `find ... -name '*.o' -size 0 | wc -l` → `0`.
+- `set_target_properties(gowu.elf PROPERTIES SUFFIX "")` corrige el doble sufijo `gowu.elf.elf` que producía `wut.cmake`.
+
+**Build real**
+- Intentos en `/tmp/opencode`: build4 llegó a 99% y falló por `DirectJump`; build5 murió ~47% al limpiarse `/tmp/opencode`.
+- build6 (`/home/kat/gowu-build/build6.log`) llegó a `Linking CXX executable gowu.elf.elf` y falló con 3 referencias únicas: `func_001F3578_0x1f3578`, `func_001F3580_0x1f3580`, `ps2PmulthExec`.
+- build7 (`/home/kat/gowu-build/build7.log`): `[100%] Built target gowu.elf`, 0 errores.
+- Relink con `SUFFIX ""` (`/home/kat/gowu-build/relink.log`): `[100%] Linking CXX executable gowu.elf`.
+
+**Salida real**
+```
+-rwxrwxr-x 1 kat kat 108M Dec 22 11:10 build/gowu.elf
+-rw-rw-r-- 1 kat kat  28M Dec 22 11:10 build/gowu.rpx
+-rw-rw-r-- 1 kat kat  28M Dec 22 11:10 dist/gowu/wiiu/apps/gowu/gowu.wuhb
+```
+- Fuentes sincronizadas a `/home/kat/gowu-src`: `CMakeLists.txt`, `Makefile`, `wiiu/`.
+
+**Estado**
+- Pipeline ELF → RPX → WUHB completado para ISO USA (SCUS-973.99), 6290 funciones compiladas.
+- Pendiente: validación en hardware Wii U (IP pendiente), 2222 warnings de control-flujo JR/JALR y shaders S8 (falta `CafeGLSL`).

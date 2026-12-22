@@ -4,6 +4,12 @@ Este archivo se actualiza al final de cada paso y se commitea en cada paso. Si l
 
 ## Último paso ejecutado
 
+- 2026-12-22: Build completo USA. `CMakeLists.txt` compila los 6290 `func_*.cpp` + `register_functions_part_00..31.cpp` (build tree) con flags bajos de memoria; shim completado (`DirectJump`, `handleBreak`, `ps2PmulthExec`, `_mm_mulhi_epi16`, `ps2_extract_epi64_0/1`, `ps2TraceGuestWrite`, intrinsics SSE/VU); `SUFFIX ""` corrige `gowu.elf.elf`. build7: `[100%] Built target gowu.elf` (0 errores). Salida real: `build/gowu.elf` 108M, `build/gowu.rpx` 28M, `dist/gowu/wiiu/apps/gowu/gowu.wuhb` 28M. Fuentes y docs sincronizados al repo.
+- Build limpio y empaquetado Aroma completado en `/home/kat/gowu-build` desde ISO USA (SCUS-973.99), 6290 funciones recompiladas.
+- Sincronizado a `/home/kat/gowu-src`: `CMakeLists.txt`, `Makefile`, `wiiu/`, `docs/devlog.md`, `PROGRESO.md`.
+
+## Historial
+
 - Runtime GPL de referencia (`runtime` branch) extraído a `ext/PS2Recomp-kl/` (ignorado) y recompilador patcheado compilado: `tools/bin/ps2_recomp` (2,3 MB, ignorado).
 - `ps2_analyzer` compilado con `nlohmann_json` v3.11.3 vendorizado en `/tmp/opencode/nlohmann-json-src`; instalado en `tools/bin/ps2_analyzer` (13,8 MB, ignorado), uso `ps2_analyzer <elf> <toml> [symbol_db]`.
 - Extractor propio `tools/iso_extract.py` escrito y probado con ISO sintético: 1 archivo, `.disc_layout` y `.disc_meta` (3 sectores, 6156 bytes) correctos.
@@ -26,15 +32,17 @@ Este archivo se actualiza al final de cada paso y se commitea en cada paso. Si l
 - Siguiente: cuando el usuario facilite la ISO PAL SCES‑531.33 o la contraseña del 7z, reiniciar la fase 6 sobre el PAL y validar las 6.482 funciones de referencia.
 - Fase 3 cerrada: Aroma `.wuhb`; Fase 5 cerrada; IP de consola pendiente por decisión del usuario.
 
-## Siguiente paso
-
-1. Cuando termine la imagen PAL, ejecutar `python3 tools/iso_extract.py <iso> disc --layout`, validar los 16 archivos/`SCES_531.33`/`layer1 1902112`; `tools/bin/ps2_analyzer disc/SCES_531.33 port/gow.toml`, `python3 tools/prepare_gow_toml.py port/gow.toml` y `python3 tools/build_function_map.py disc/SCES_531.33 port/output port/functions.csv`, comparando con las 6.482 funciones de referencia.
-2. Revisar `skip`/`patch_cop0`/`patch_cache`, borrar `port/output` y ejecutar `tools/bin/ps2_recomp port/gow.toml > port/recomp.log`; todo hueco → dirección y parar.
-3. Cuando el usuario pase la IP: `cafe-debug --console <IP> info` y cerrar los spikes 1, 2 y 4 en un ciclo de hardware.
-
 ## Estado de bloqueos
 
 - `cafe-debug info` → `no console address: pass --console ADDR or set WIIU_CONSOLE`.
 - `7z l N-asGdiPCFao.IE4fKJ7Y.7z.part` → `Cannot open the file as archive`; descarga pausada/incompleta.
 - Toolkit: devkitPro, wut, `powerpc-eabi-gcc` 16.2.0, `wuhbtool`, `elf2rpl` y `ps2_recomp` presentes. Faltan `CafeGLSL`, MSVC x64 y Python 3.11.
 - Archivos sensibles `otp.bin`, `boss_keys.bin`, `idbe_keys.bin` quedan fuera de git por `.gitignore`.
+
+- 2026-12-18: Added stubs and recompiled USA port (6290 func., 0 errors).
+- 2026-12-20: Raíz #1 (parcial). Build entry + shim PowerPC (`wiiu/shim/`, `CMakeLists.txt`, `Makefile`, `wiiu/src/main.cpp`) en workspace. No faltan descargas/toolchain. Build real: `register_functions.cpp` compila con `-O0 -g0` solo ese archivo (evita timeout cc1plus por tamaño generado); link falla con undefined refs porque CMake incluye solo 1/6290 `func_*.cpp` (prueba incremental).
+## Siguiente paso
+
+1. Validar `dist/gowu/wiiu/apps/gowu/gowu.wuhb` en Wii U real cuando se proporcione la IP de consola (`cafe-debug --console <IP> info`).
+2. Revisar los 2222 warnings de control-flujo JR/JALR y la ausencia de `CafeGLSL` para shaders S8.
+3. Si llega ISO PAL `SCES_531.33` o contraseña del 7z, repetir fase 6 sobre PAL (6482 funciones de referencia).
